@@ -1,0 +1,342 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Manage Blood Requests{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">Manage Blood Requests</h3>
+            <span class="badge bg-light text-dark">
+                Total: {{ requests.total }}
+            </span>
+        </div>
+
+        <div class="card-body">
+
+            <!-- Search & Filters -->
+            <form method="GET" class="row g-3 mb-4">
+
+                <!-- Search Hospital -->
+                <div class="col-md-4">
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search Hospital..."
+                        value="{{ search }}">
+                </div>
+
+                <!-- Blood Group -->
+                <div class="col-md-3">
+                    <select name="blood_group" class="form-select">
+                        <option value="">All Blood Groups</option>
+
+                        {% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+                            <option value="{{ bg }}"
+                                {% if blood_group == bg %}selected{% endif %}>
+                                {{ bg }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <!-- Status -->
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+
+                        <option value="">All Status</option>
+
+                        <option value="Pending"
+                            {% if status=="Pending" %}selected{% endif %}>
+                            Pending
+                        </option>
+
+                        <option value="Accepted"
+                            {% if status=="Accepted" %}selected{% endif %}>
+                            Accepted
+                        </option>
+
+                        <option value="Completed"
+                            {% if status=="Completed" %}selected{% endif %}>
+                            Completed
+                        </option>
+
+                        <option value="Cancelled"
+                            {% if status=="Cancelled" %}selected{% endif %}>
+                            Cancelled
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- Button -->
+                <div class="col-md-2 d-grid">
+
+                    <button class="btn btn-danger">
+
+                        Search
+
+                    </button>
+
+                </div>
+
+            </form>
+
+            <!-- Blood Requests Table -->
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Hospital</th>
+
+                            <th>Blood Group</th>
+
+                            <th>Units</th>
+
+                            <th>City</th>
+
+                            <th>Urgency</th>
+
+                            <th>Status</th>
+
+                            <th>Created</th>
+
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+                        {% for request in requests.items %}
+
+<tr>
+
+    <td>{{ request.id }}</td>
+
+    <td>
+        {% if request.hospital %}
+            {{ request.hospital.hospital_name }}
+        {% else %}
+            N/A
+        {% endif %}
+    </td>
+
+    <td>
+        <span class="badge bg-danger">
+            {{ request.blood_group }}
+        </span>
+    </td>
+
+    <td>{{ request.units_required }}</td>
+
+    <td>{{ request.city }}</td>
+
+    <td>
+
+        {% if request.urgency == "High" %}
+
+            <span class="badge bg-danger">
+                High
+            </span>
+
+        {% elif request.urgency == "Medium" %}
+
+            <span class="badge bg-warning text-dark">
+                Medium
+            </span>
+
+        {% else %}
+
+            <span class="badge bg-success">
+                Low
+            </span>
+
+        {% endif %}
+
+    </td>
+
+    <td>
+
+        {% if request.status == "Pending" %}
+
+            <span class="badge bg-warning text-dark">
+                Pending
+            </span>
+
+        {% elif request.status == "Accepted" %}
+
+            <span class="badge bg-primary">
+                Accepted
+            </span>
+
+        {% elif request.status == "Completed" %}
+
+            <span class="badge bg-success">
+                Completed
+            </span>
+
+        {% else %}
+
+            <span class="badge bg-secondary">
+                Cancelled
+            </span>
+
+        {% endif %}
+
+    </td>
+
+    <td>
+
+        {% if request.created_at %}
+            {{ request.created_at.strftime('%d-%m-%Y') }}
+        {% endif %}
+
+    </td>
+
+    <td>
+
+        <a href="{{ url_for('admin_view_request', request_id=request.id) }}"
+           class="btn btn-sm btn-info">
+
+            View
+
+        </a>
+
+        <a href="{{ url_for('admin_delete_request', request_id=request.id) }}"
+           class="btn btn-sm btn-danger"
+           onclick="return confirm('Delete this blood request?');">
+
+            Delete
+
+        </a>
+
+    </td>
+
+</tr>
+
+{% else %}
+
+<tr>
+
+    <td colspan="9" class="text-center text-muted">
+
+        No blood requests found.
+
+    </td>
+
+</tr>
+
+{% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Pagination -->
+
+            {% if requests.pages > 1 %}
+
+            <nav class="mt-4">
+
+                <ul class="pagination justify-content-center">
+
+                    {% if requests.has_prev %}
+
+                    <li class="page-item">
+
+                        <a class="page-link"
+                           href="{{ url_for('admin_requests',
+                                            page=requests.prev_num,
+                                            search=search,
+                                            blood_group=blood_group,
+                                            status=status) }}">
+
+                            Previous
+
+                        </a>
+
+                    </li>
+
+                    {% endif %}
+
+                    {% for page_num in requests.iter_pages(left_edge=1,
+                                                          right_edge=1,
+                                                          left_current=2,
+                                                          right_current=2) %}
+
+                        {% if page_num %}
+
+                            <li class="page-item {% if page_num == requests.page %}active{% endif %}">
+
+                                <a class="page-link"
+                                   href="{{ url_for('admin_requests',
+                                                    page=page_num,
+                                                    search=search,
+                                                    blood_group=blood_group,
+                                                    status=status) }}">
+
+                                    {{ page_num }}
+
+                                </a>
+
+                            </li>
+
+                        {% else %}
+
+                            <li class="page-item disabled">
+
+                                <span class="page-link">...</span>
+
+                            </li>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                    {% if requests.has_next %}
+
+                    <li class="page-item">
+
+                        <a class="page-link"
+                           href="{{ url_for('admin_requests',
+                                            page=requests.next_num,
+                                            search=search,
+                                            blood_group=blood_group,
+                                            status=status) }}">
+
+                            Next
+
+                        </a>
+
+                    </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </nav>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

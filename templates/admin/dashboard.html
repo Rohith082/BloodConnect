@@ -1,0 +1,289 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Welcome -->
+
+    <div class="card shadow-lg border-0 mb-4">
+
+        <div class="card-body">
+
+            <h2 class="text-danger">
+
+                <i class="bi bi-speedometer2"></i>
+
+                Welcome Admin
+
+            </h2>
+
+            <p class="text-muted">
+
+                Manage the entire BloodConnect System.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Statistics -->
+
+    <div class="row mb-5">
+
+        <div class="col-md-3">
+
+            <div class="card shadow border-0 text-center">
+
+                <div class="card-body">
+
+                    <i class="bi bi-people-fill text-primary display-5"></i>
+
+                    <h2 class="mt-3">
+
+                        {{ total_donors }}
+
+                    </h2>
+
+                    <p>Total Donors</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow border-0 text-center">
+
+                <div class="card-body">
+
+                    <i class="bi bi-hospital-fill text-danger display-5"></i>
+
+                    <h2 class="mt-3">
+
+                        {{ total_hospitals }}
+
+                    </h2>
+
+                    <p>Hospitals</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow border-0 text-center">
+
+                <div class="card-body">
+
+                    <i class="bi bi-droplet-fill text-danger display-5"></i>
+
+                    <h2 class="mt-3">
+
+                        {{ total_requests }}
+
+                    </h2>
+
+                    <p>Blood Requests</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow border-0 text-center">
+
+                <div class="card-body">
+
+                    <i class="bi bi-heart-pulse-fill text-success display-5"></i>
+
+                    <h2 class="mt-3">
+
+                        {{ completed_donations }}
+
+                    </h2>
+
+                    <p>Completed Donations</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+
+    <div class="card shadow border-0 mb-5">
+
+        <div class="card-header bg-danger text-white">
+
+            <h4>
+
+                Quick Actions
+
+            </h4>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+
+                    <a href="{{ url_for('admin_donors') }}"
+                       class="btn btn-outline-primary w-100">
+
+                        <i class="bi bi-people-fill"></i>
+
+                        Manage Donors
+
+                    </a>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <a href="{{ url_for('admin_hospitals') }}"
+                       class="btn btn-outline-danger w-100">
+
+                        <i class="bi bi-hospital-fill"></i>
+
+                        Manage Hospitals
+
+                    </a>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <a href="{{ url_for('admin_requests') }}"
+                       class="btn btn-outline-warning w-100">
+
+                        <i class="bi bi-droplet-fill"></i>
+
+                        Blood Requests
+
+                    </a>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <a href="{{ url_for('admin_donations') }}"
+                       class="btn btn-outline-success w-100">
+
+                        <i class="bi bi-heart-pulse-fill"></i>
+
+                        Donations
+
+                    </a>
+
+                </div>
+                
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Pending Requests -->
+
+    <div class="card shadow border-0">
+
+        <div class="card-header bg-danger text-white">
+
+            <h4>
+
+                Pending Blood Requests
+
+            </h4>
+
+        </div>
+
+        <div class="card-body">
+
+            {% if requests %}
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Hospital</th>
+
+                        <th>Blood Group</th>
+
+                        <th>Units</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for req in requests %}
+
+                    <tr>
+
+                        <td>{{ req.id }}</td>
+
+                        <td>{{ req.hospital.hospital_name }}</td>
+
+                        <td>{{ req.blood_group }}</td>
+
+                        <td>{{ req.units_required }}</td>
+
+                        <td>
+
+                            <span class="badge bg-warning">
+
+                                {{ req.status }}
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            {% else %}
+
+            <div class="alert alert-success">
+
+                No pending requests.
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Completed Donations{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2 class="text-danger">
+
+            <i class="bi bi-heart-pulse-fill"></i>
+
+            Completed Donations
+
+        </h2>
+
+        <a href="{{ url_for('hospital_dashboard') }}"
+           class="btn btn-outline-danger">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+    {% if donations %}
+
+        {% for donation in donations %}
+
+        <div class="card shadow-sm border-0 mb-4">
+
+            <div class="card-header bg-danger text-white d-flex justify-content-between">
+
+                <strong>
+
+                    {{ donation.donor.user.name }}
+
+                </strong>
+
+                <span class="badge bg-success">
+
+                    {{ donation.status }}
+
+                </span>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-md-6">
+
+                        <p>
+
+                            <strong>Blood Group:</strong>
+
+                            {{ donation.donor.blood_group }}
+
+                        </p>
+
+                        <p>
+
+                            <strong>Age:</strong>
+
+                            {{ donation.donor.age }}
+
+                        </p>
+
+                        <p>
+
+                            <strong>Weight:</strong>
+
+                            {{ donation.donor.weight }} kg
+
+                        </p>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <p>
+
+                            <strong>Donation Date:</strong>
+
+                            {{ donation.donation_date.strftime('%d-%m-%Y') }}
+
+                        </p>
+
+                        <p>
+
+                            <strong>Phone:</strong>
+
+                            {{ donation.donor.phone }}
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    
+
+        <div class="alert alert-info">
+
+            No completed donations yet.
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,229 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Manage Hospitals{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2 class="text-danger">
+            <i class="bi bi-hospital"></i>
+            Manage Hospitals
+        </h2>
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="btn btn-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Dashboard
+
+        </a>
+
+    </div>
+
+    <!-- Search -->
+
+    <div class="card shadow mb-4">
+
+        <div class="card-body">
+
+            <form method="GET">
+
+                <div class="row">
+
+                    <div class="col-md-10">
+
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Search hospital..."
+                            value="{{ search }}">
+
+                    </div>
+
+                    <div class="col-md-2 d-grid">
+
+                        <button class="btn btn-danger">
+
+                            <i class="bi bi-search"></i>
+
+                            Search
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Hospital Table -->
+
+    <div class="card shadow">
+
+        <div class="card-body">
+
+            {% if hospitals.items %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-danger">
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Name</th>
+
+                            <th>Email</th>
+
+                            <th>City</th>
+
+                            <th>Phone</th>
+
+                            <th>License No.</th>
+
+                            <th>Status</th>
+
+                            <th>Document</th>
+
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for hospital in hospitals.items %}
+
+                        <tr>
+
+                            <td>{{ hospital.id }}</td>
+
+                            <td>{{ hospital.user.name }}</td>
+
+                            <td>{{ hospital.user.email }}</td>
+
+                            <td>{{ hospital.city }}</td>
+
+                            <td>{{ hospital.phone }}</td>
+
+                            <td>{{ hospital.license_number }}</td>
+
+                            <td>
+
+                                {% if hospital.approval_status == "Approved" %}
+
+                                    <span class="badge bg-success">
+
+                                        Approved
+
+                                    </span>
+
+                                {% elif hospital.approval_status == "Pending" %}
+
+                                    <span class="badge bg-warning text-dark">
+
+                                        Pending
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-danger">
+
+                                        Rejected
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if hospital.document %}
+
+                                    <a href="{{ url_for('view_hospital_document', hospital_id=hospital.id) }}"
+                                       class="btn btn-success btn-sm"
+                                       target="_blank">
+
+                                        <i class="bi bi-file-earmark-text"></i>
+
+                                        View
+
+                                    </a>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+
+                                        Not Uploaded
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <a href="#"
+                                   class="btn btn-primary btn-sm">
+
+                                    <i class="bi bi-eye"></i>
+
+                                    View
+
+                                </a>
+
+                                <a href="#"
+                                   class="btn btn-danger btn-sm">
+
+                                    <i class="bi bi-trash"></i>
+
+                                    Delete
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="alert alert-info text-center">
+
+                <i class="bi bi-info-circle"></i>
+
+                No hospitals found.
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

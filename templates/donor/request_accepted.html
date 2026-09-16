@@ -1,0 +1,192 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Request Accepted{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow-lg border-0">
+
+                <!-- Header -->
+
+                <div class="card-header bg-success text-white text-center py-4">
+
+                    <i class="bi bi-check-circle-fill display-3"></i>
+
+                    <h2 class="mt-3">
+                        Blood Request Accepted
+                    </h2>
+
+                    <p class="mb-0">
+                        Thank you for volunteering to save a life ❤️
+                    </p>
+
+                </div>
+
+                <!-- Body -->
+
+                <div class="card-body p-5">
+
+                    <div class="alert alert-success">
+
+                        <strong>Success!</strong>
+
+                        Your response has been sent to the hospital.
+
+                        Please contact them as soon as possible.
+
+                    </div>
+
+                    <hr>
+
+                    <h4 class="text-danger mb-4">
+
+                        <i class="bi bi-hospital-fill"></i>
+
+                        Hospital Details
+
+                    </h4>
+
+                    <table class="table table-bordered">
+
+                        <tr>
+
+                            <th width="35%">Hospital Name</th>
+
+                            <td>{{ hospital.hospital_name }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Phone Number</th>
+
+                            <td>{{ hospital.phone }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>City</th>
+
+                            <td>{{ hospital.city }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Address</th>
+
+                            <td>{{ hospital.address }}</td>
+
+                        </tr>
+
+                    </table>
+
+                    <hr>
+
+                    <h4 class="text-danger mb-4">
+
+                        <i class="bi bi-droplet-fill"></i>
+
+                        Request Details
+
+                    </h4>
+
+                    <table class="table table-bordered">
+
+                        <tr>
+
+                            <th width="35%">Blood Group</th>
+
+                            <td>{{ request.blood_group }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Units Required</th>
+
+                            <td>{{ request.units_required }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Urgency</th>
+
+                            <td>
+
+                                {% if request.urgency == "Critical" %}
+
+                                    <span class="badge bg-danger">
+                                        Critical
+                                    </span>
+
+                                {% elif request.urgency == "High" %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        High
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-success">
+                                        Normal
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Required Before</th>
+
+                            <td>{{ request.required_before }}</td>
+
+                        </tr>
+
+                    </table>
+
+                    <div class="alert alert-warning mt-4">
+
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+
+                        <strong>Important:</strong>
+
+                        Please contact the hospital immediately and carry a valid government ID while visiting for blood donation.
+
+                    </div>
+
+                    <div class="text-center mt-5">
+
+                        <a href="{{ url_for('donor_dashboard') }}"
+                           class="btn btn-danger btn-lg">
+
+                            <i class="bi bi-arrow-left-circle"></i>
+
+                            Back to Dashboard
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

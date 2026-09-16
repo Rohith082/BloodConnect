@@ -1,0 +1,119 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Donation History{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2 class="text-danger">
+            <i class="bi bi-clock-history"></i>
+            Donation History
+        </h2>
+
+        <a href="{{ url_for('donor_dashboard') }}"
+           class="btn btn-outline-danger">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+    {% if donations %}
+
+        {% for donation in donations %}
+
+        <div class="card shadow-sm border-0 mb-4">
+
+            <div class="card-header bg-danger text-white d-flex justify-content-between">
+
+                <strong>
+
+                    {{ donation.hospital.hospital_name }}
+
+                </strong>
+
+                <span class="badge bg-success">
+
+                    {{ donation.status }}
+
+                </span>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-md-6">
+
+                        <p>
+
+                            <strong>Blood Group:</strong>
+
+                            {{ donation.request.blood_group }}
+
+                        </p>
+
+                        <p>
+
+                            <strong>Hospital:</strong>
+
+                            {{ donation.hospital.hospital_name }}
+
+                        </p>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <p>
+
+                            <strong>Donation Date:</strong>
+
+                            {{ donation.donation_date.strftime('%d-%m-%Y') }}
+
+                        </p>
+
+                        <p>
+
+                            <strong>Status:</strong>
+
+                            <span class="badge bg-success">
+
+                                Completed
+
+                            </span>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="alert alert-info">
+
+            <i class="bi bi-info-circle"></i>
+
+            You haven't donated blood yet.
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

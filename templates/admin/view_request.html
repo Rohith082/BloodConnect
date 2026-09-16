@@ -1,0 +1,156 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Blood Request Details{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+<div class="card shadow">
+
+<div class="card-header bg-danger text-white">
+
+<h3>Blood Request Details</h3>
+
+</div>
+
+<div class="card-body">
+
+<table class="table table-bordered">
+
+<tr>
+<th>Hospital</th>
+<td>{{ request.hospital.hospital_name }}</td>
+</tr>
+
+<tr>
+<th>Blood Group</th>
+<td>{{ request.blood_group }}</td>
+</tr>
+
+<tr>
+<th>Units Required</th>
+<td>{{ request.units_required }}</td>
+</tr>
+
+<tr>
+<th>City</th>
+<td>{{ request.city }}</td>
+</tr>
+
+<tr>
+<th>Urgency</th>
+<td>{{ request.urgency }}</td>
+</tr>
+
+<tr>
+<th>Status</th>
+<td>{{ request.status }}</td>
+</tr>
+
+<tr>
+<th>Required Before</th>
+<td>{{ request.required_before }}</td>
+</tr>
+
+<tr>
+<th>Created</th>
+<td>{{ request.created_at.strftime('%d-%m-%Y') }}</td>
+</tr>
+
+</table>
+
+<hr>
+
+<h4>Donor Responses</h4>
+
+{% if responses %}
+
+<table class="table table-striped">
+
+<thead>
+
+<tr>
+
+<th>Donor</th>
+
+<th>Blood Group</th>
+
+<th>Phone</th>
+
+<th>Status</th>
+
+<th>Response Time</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for response in responses %}
+
+<tr>
+
+<td>{{ response.donor.user.name }}</td>
+
+<td>{{ response.donor.blood_group }}</td>
+
+<td>{{ response.donor.phone }}</td>
+
+<td>{{ response.response }}</td>
+
+<td>{{ response.response_time }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+{% else %}
+
+<div class="alert alert-warning">
+
+No donor has responded yet.
+
+</div>
+
+{% endif %}
+
+{% if donation %}
+
+<hr>
+
+<div class="alert alert-success">
+
+<strong>Donation Completed</strong><br>
+
+Donor :
+{{ donation.donor.user.name }}
+
+<br>
+
+Completed On :
+{{ donation.donation_date }}
+
+</div>
+
+{% endif %}
+
+<a href="{{ url_for('admin_requests') }}"
+class="btn btn-secondary">
+
+Back
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

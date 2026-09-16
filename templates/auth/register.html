@@ -1,0 +1,145 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+
+<section class="py-5">
+
+<div class="container">
+
+<div class="row justify-content-center">
+
+<div class="col-lg-6">
+
+<div class="card shadow-lg p-4">
+
+<div class="text-center mb-4">
+
+<i class="bi bi-person-plus-fill text-danger display-3"></i>
+
+<h2>Create Account</h2>
+
+<p class="text-muted">
+
+Join BloodConnect and help save lives.
+
+</p>
+
+</div>
+
+<form method="POST">
+
+<div class="mb-3">
+
+<label>Name</label>
+
+<input
+type="text"
+class="form-control"
+name="name"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Email</label>
+
+<input
+type="email"
+class="form-control"
+name="email"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Password</label>
+
+<input
+type="password"
+class="form-control"
+name="password"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Confirm Password</label>
+
+<input
+type="password"
+class="form-control"
+name="confirm_password"
+required>
+
+</div>
+
+<div class="mb-4">
+
+<label>I am a</label>
+
+<select
+class="form-select"
+name="role"
+required>
+
+<option value="">Choose Role</option>
+
+<option value="donor">
+
+Donor
+
+</option>
+
+<option value="hospital">
+
+Hospital
+
+</option>
+
+</select>
+
+</div>
+
+<div class="d-grid">
+
+<button
+class="btn btn-danger btn-lg">
+
+Create Account
+
+</button>
+
+</div>
+
+</form>
+
+<hr>
+
+<div class="text-center">
+
+Already have an account?
+
+<a href="/login">
+
+Login
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+{% endblock %}

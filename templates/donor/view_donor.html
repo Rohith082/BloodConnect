@@ -1,0 +1,161 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Donor Details{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+<div class="card shadow">
+
+<div class="card-header bg-danger text-white">
+
+<h3>
+<i class="bi bi-person-circle"></i>
+Donor Details
+</h3>
+
+</div>
+
+<div class="card-body">
+
+<div class="row">
+
+<div class="col-md-4 text-center">
+
+<i class="bi bi-person-circle text-danger"
+style="font-size:120px;"></i>
+
+<h4 class="mt-3">
+{{ donor.user.name }}
+</h4>
+
+<span class="badge bg-danger">
+{{ donor.blood_group }}
+</span>
+
+</div>
+
+<div class="col-md-8">
+
+<table class="table table-bordered">
+
+<tr>
+<th>Name</th>
+<td>{{ donor.user.name }}</td>
+</tr>
+
+<tr>
+<th>Email</th>
+<td>{{ donor.user.email }}</td>
+</tr>
+
+<tr>
+<th>Phone</th>
+<td>{{ donor.phone }}</td>
+</tr>
+
+<tr>
+<th>City</th>
+<td>{{ donor.city }}</td>
+</tr>
+
+<tr>
+<th>Gender</th>
+<td>{{ donor.gender }}</td>
+</tr>
+
+<tr>
+<th>Age</th>
+<td>{{ donor.age }}</td>
+</tr>
+
+<tr>
+<th>Weight</th>
+<td>{{ donor.weight }} kg</td>
+</tr>
+
+<tr>
+<th>Blood Group</th>
+<td>{{ donor.blood_group }}</td>
+</tr>
+
+<tr>
+<th>Available</th>
+
+<td>
+
+{% if donor.available %}
+
+<span class="badge bg-success">
+
+Available
+
+</span>
+
+{% else %}
+
+<span class="badge bg-secondary">
+
+Not Available
+
+</span>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+<tr>
+
+<th>Donated Before</th>
+
+<td>
+
+{% if donor.donated_before %}
+
+Yes
+
+{% else %}
+
+No
+
+{% endif %}
+
+</td>
+
+</tr>
+
+<tr>
+
+<th>Last Donation</th>
+
+<td>
+
+{{ donor.last_donation_date or "Never" }}
+
+</td>
+
+</tr>
+
+</table>
+
+<a href="{{ url_for('admin_donors') }}"
+class="btn btn-secondary">
+
+Back
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

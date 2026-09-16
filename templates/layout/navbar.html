@@ -1,0 +1,387 @@
+<nav class="navbar navbar-expand-lg navbar-dark custom-navbar shadow-sm">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="{{ url_for('home') }}">
+            <i class="bi bi-heart-pulse-fill text-danger"></i>
+            BloodConnect
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbar">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbar">
+
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                <!-- Home -->
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{{ url_for('home') }}">
+
+                        Home
+
+                    </a>
+
+                </li>
+
+                <!-- About -->
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{{ url_for('about') }}">
+
+                        About
+
+                    </a>
+
+                </li>
+
+                <!-- Find Blood -->
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{{ url_for('find_blood') }}">
+
+                        Find Blood
+
+                    </a>
+
+                </li>
+
+                <!-- Leaderboard -->
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{{ url_for('leaderboard') }}">
+
+                        🏆 Leaderboard
+
+                    </a>
+
+                </li>
+
+                {% if session.get("user_id") %}
+
+                <!-- ========================= -->
+                <!-- DONOR -->
+                <!-- ========================= -->
+
+                {% if session.get("role") == "donor" %}
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{{ url_for('donor_dashboard') }}">
+
+                        Dashboard
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{{ url_for('donation_history') }}">
+
+                        Donation History
+
+                    </a>
+
+                </li>
+
+                {% endif %}
+
+                <!-- ========================= -->
+                <!-- HOSPITAL -->
+                <!-- ========================= -->
+
+                {% if session.get("role") == "hospital" %}
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{{ url_for('hospital_dashboard') }}">
+
+                        Dashboard
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{{ url_for('hospital_history') }}">
+
+                        Completed Donations
+
+                    </a>
+
+                </li>
+
+                {% endif %}
+
+                <!-- ========================= -->
+                <!-- ADMIN -->
+                <!-- ========================= -->
+
+                {% if session.get("role") == "admin" %}
+
+                <li class="nav-item dropdown">
+
+                    <a class="nav-link dropdown-toggle"
+                       href="#"
+                       role="button"
+                       data-bs-toggle="dropdown">
+
+                        Admin
+
+                    </a>
+
+                    <ul class="dropdown-menu">
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               href="{{ url_for('admin_dashboard') }}">
+
+                                Dashboard
+
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               href="{{ url_for('admin_hospital_approvals') }}">
+
+                                Hospital Approvals
+
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               href="{{ url_for('admin_donors') }}">
+
+                                Manage Donors
+
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               href="{{ url_for('admin_hospitals') }}">
+
+                                Manage Hospitals
+
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               href="{{ url_for('admin_requests') }}">
+
+                                Blood Requests
+
+                            </a>
+
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item"
+                               href="{{ url_for('admin_donations') }}">
+
+                                Donations
+
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </li>
+
+                {% endif %}
+
+                <!-- ========================= -->
+                <!-- Notifications -->
+                <!-- ========================= -->
+
+                <li class="nav-item dropdown">
+
+                    <a class="nav-link position-relative"
+                       href="#"
+                       id="notificationDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown">
+
+                        <i class="bi bi-bell-fill fs-5"></i>
+
+                        {% if unread_count > 0 %}
+
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+
+                            {{ unread_count }}
+
+                        </span>
+
+                        {% endif %}
+
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow"
+                        style="width:360px; max-height:420px; overflow-y:auto;">
+
+                        <li>
+
+                            <h6 class="dropdown-header">
+
+                                🔔 Notifications
+
+                            </h6>
+
+                        </li>
+
+                        {% if latest_notifications %}
+
+                            {% for note in latest_notifications %}
+
+                            <li>
+
+                                {% if session.get("role")=="hospital" and note.notification_type=="accepted_request" %}
+
+                                <a class="dropdown-item text-wrap {% if not note.is_read %}fw-bold bg-light{% endif %}"
+                                   href="{{ url_for('view_responses', request_id=note.request_id) }}">
+
+                                {% else %}
+
+                                <a class="dropdown-item text-wrap {% if not note.is_read %}fw-bold bg-light{% endif %}"
+                                   href="{{ url_for('notifications') }}">
+
+                                {% endif %}
+
+                                {{ note.message }}
+
+                                <br>
+
+                                <small class="text-muted">
+
+                                    {{ note.created_at.strftime('%d %b %Y %I:%M %p') }}
+
+                                </small>
+
+                                </a>
+
+                            </li>
+
+                            {% if not loop.last %}
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                            {% endif %}
+
+                            {% endfor %}
+
+                        {% else %}
+
+                        <li>
+
+                            <span class="dropdown-item text-muted">
+
+                                No notifications available.
+
+                            </span>
+
+                        </li>
+
+                        {% endif %}
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+
+                        <li>
+
+                            <a class="dropdown-item text-center fw-bold"
+                               href="{{ url_for('notifications') }}">
+
+                                View All Notifications →
+
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </li>
+
+                <!-- Logout -->
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{{ url_for('logout') }}">
+
+                        Logout
+
+                    </a>
+
+                </li>
+
+                {% else %}
+
+                <li class="nav-item">
+
+                    <a class="nav-link"
+                       href="{{ url_for('login') }}">
+
+                        Login
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="btn btn-danger rounded-pill px-4"
+                       href="{{ url_for('register') }}">
+
+                        Register
+
+                    </a>
+
+                </li>
+
+                {% endif %}
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</nav>

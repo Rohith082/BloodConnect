@@ -1,0 +1,194 @@
+
+{% extends "layout/base.html" %}
+
+{% block title %}Find Blood{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="text-center text-danger mb-4">
+        Find Blood Donors
+    </h2>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+
+            <form method="GET" action="{{ url_for('find_blood') }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-5">
+
+                        <label class="form-label">
+                            Blood Group
+                        </label>
+
+                        <select name="blood_group"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Select Blood Group
+                            </option>
+
+                            {% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+
+                            <option value="{{ bg }}"
+                                {% if request.args.get('blood_group') == bg %}
+                                    selected
+                                {% endif %}>
+                                {{ bg }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-5">
+
+                        <label class="form-label">
+                            City
+                        </label>
+
+                        <input type="text"
+                               name="city"
+                               class="form-control"
+                               placeholder="Enter City"
+                               value="{{ request.args.get('city', '') }}"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+
+                        <button type="submit"
+                                class="btn btn-danger w-100">
+                            Search
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    {% if donors %}
+
+    <div class="card shadow">
+
+        <div class="card-header bg-danger text-white">
+            Available Donors
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-danger">
+
+                        <tr>
+                            <th>Name</th>
+                            <th>Blood Group</th>
+                            <th>City</th>
+                            <th>Phone</th>
+                            <th>Distance</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for donor in donors %}
+
+                        <tr>
+
+                            <td>
+                                {{ donor.user.name }}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ donor.blood_group }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ donor.city }}
+                            </td>
+
+                            <td>
+                                {{ donor.phone }}
+                            </td>
+
+                            <td>
+
+                                {% if donor.distance is not none %}
+
+                                    <span class="badge bg-primary">
+
+                                        📍 {{ "%.2f"|format(donor.distance) }} km
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="text-muted">
+                                        Distance unavailable
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <a href="{{ url_for('send_donor_request', donor_id=donor.id) }}"
+                                   class="btn btn-danger btn-sm">
+
+                                    Send Request
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% elif request.args.get('blood_group') and request.args.get('city') %}
+
+    <div class="alert alert-warning text-center">
+
+        No available donors found for
+        <strong>{{ request.args.get('blood_group') }}</strong>
+        in
+        <strong>{{ request.args.get('city') }}</strong>.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+```

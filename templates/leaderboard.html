@@ -1,0 +1,101 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Blood Donation Leaderboard{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h2 class="text-center text-danger mb-4">
+        🏆 Top Donors
+    </h2>
+
+    <div class="card shadow border-0">
+
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">
+                🩸 Blood Donation Leaderboard
+            </h4>
+        </div>
+
+        <div class="card-body">
+
+            {% if donors %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover text-center align-middle">
+
+                    <thead class="table-danger">
+
+                        <tr>
+                            <th>Rank</th>
+                            <th>Donor</th>
+                            <th>Blood Group</th>
+                            <th>Donations</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for donor, donation_count in donors %}
+
+                        <tr>
+
+                            <td>
+                                {% if loop.index == 1 %}
+                                    🥇
+                                {% elif loop.index == 2 %}
+                                    🥈
+                                {% elif loop.index == 3 %}
+                                    🥉
+                                {% else %}
+                                    {{ loop.index }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ donor.user.name }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                <span class="badge bg-danger">
+                                    {{ donor.blood_group }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ donation_count }}
+                                </strong>
+                                Donations
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="alert alert-info text-center">
+                No donation records available yet.
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

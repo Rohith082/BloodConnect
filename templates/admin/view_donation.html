@@ -1,0 +1,95 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Donation Details{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-success text-white">
+
+            <h3 class="mb-0">Donation Details</h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-bordered">
+
+                <tr>
+                    <th>Donation ID</th>
+                    <td>{{ donation.id }}</td>
+                </tr>
+
+                <tr>
+                    <th>Donor Name</th>
+                    <td>{{ donation.donor.user.name }}</td>
+                </tr>
+
+                <tr>
+                    <th>Blood Group</th>
+                    <td>{{ donation.donor.blood_group }}</td>
+                </tr>
+
+                <tr>
+                    <th>Hospital</th>
+                    <td>{{ donation.hospital.hospital_name }}</td>
+                </tr>
+
+                <tr>
+                    <th>Hospital Email</th>
+                    <td>{{ donation.hospital.user.email }}</td>
+                </tr>
+
+                <tr>
+                    <th>Hospital Phone</th>
+                    <td>{{ donation.hospital.phone }}</td>
+                </tr>
+
+                <tr>
+                    <th>Donation Date</th>
+                    <td>{{ donation.donation_date.strftime('%d-%m-%Y') }}</td>
+                </tr>
+
+                {% if donation.request %}
+
+                <tr>
+                    <th>Blood Request ID</th>
+                    <td>{{ donation.request.id }}</td>
+                </tr>
+
+                <tr>
+                    <th>Units Required</th>
+                    <td>{{ donation.request.units_required }}</td>
+                </tr>
+
+                <tr>
+                    <th>City</th>
+                    <td>{{ donation.request.city }}</td>
+                </tr>
+
+                <tr>
+                    <th>Urgency</th>
+                    <td>{{ donation.request.urgency }}</td>
+                </tr>
+
+                {% endif %}
+
+            </table>
+
+            <a href="{{ url_for('admin_donations') }}"
+               class="btn btn-secondary">
+
+                Back
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,372 @@
+:root{
+
+    --primary:#dc2626;
+
+    --secondary:#1e3a8a;
+
+    --background:#f8fafc;
+
+    --card:#ffffff;
+
+    --text:#1f2937;
+
+    --border:#e5e7eb;
+
+}
+
+*{
+
+    margin:0;
+
+    padding:0;
+
+    box-sizing:border-box;
+
+    font-family:'Poppins',sans-serif;
+
+}
+
+body{
+
+    background:var(--background);
+
+    color:var(--text);
+
+}
+
+.main-content{
+
+    min-height:80vh;
+
+}
+
+.custom-navbar{
+
+    background:#1e3a8a;
+
+}
+
+.navbar-brand{
+
+    font-size:1.5rem;
+
+}
+
+.nav-link{
+
+    color:white!important;
+
+    font-weight:500;
+
+}
+
+.nav-link:hover{
+
+    color:#ffb4b4!important;
+
+}
+
+.btn-danger{
+
+    background:var(--primary);
+
+    border:none;
+
+    border-radius:10px;
+
+    transition:.3s;
+
+}
+
+.btn-danger:hover{
+
+    transform:translateY(-2px);
+
+}
+
+.card{
+
+    border:none;
+
+    border-radius:15px;
+
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+
+}
+
+.form-control{
+
+    border-radius:10px;
+
+    padding:12px;
+
+}
+
+.form-control:focus{
+
+    border-color:var(--primary);
+
+    box-shadow:0 0 0 .2rem rgba(220,38,38,.2);
+
+}
+
+.footer{
+
+    background:#1e3a8a;
+
+    color:white;
+
+    padding:25px;
+
+    margin-top:60px;
+
+}
+
+.dashboard-card{
+
+    border-radius:15px;
+
+    transition:.3s;
+
+}
+
+.dashboard-card:hover{
+
+    transform:translateY(-5px);
+
+}
+
+.table{
+
+    background:white;
+
+    border-radius:10px;
+
+}
+
+.badge-notification{
+
+    position:absolute;
+
+    top:-5px;
+
+    right:-5px;
+
+}
+
+.profile-image{
+
+    width:40px;
+
+    height:40px;
+
+    border-radius:50%;
+
+}
+
+.section-title{
+
+    font-weight:700;
+
+    color:#1e3a8a;
+
+}
+
+.hero{
+
+    padding:80px 0;
+
+}
+
+.hero h1{
+
+    font-size:3rem;
+
+    font-weight:700;
+
+}
+
+.hero p{
+
+    font-size:1.1rem;
+
+    color:#666;
+
+}
+.card{
+
+    border-radius:20px;
+
+}
+
+.form-control{
+
+    height:50px;
+
+}
+
+.btn-lg{
+
+    border-radius:10px;
+
+}
+
+.card:hover{
+
+    transform:translateY(-5px);
+
+    transition:.3s;
+
+}
+
+a{
+
+    color:#dc2626;
+
+}
+
+a:hover{
+
+    color:#1e3a8a;
+
+}
+/* ===========================
+   DONOR PROFILE
+=========================== */
+
+.profile-card{
+
+    border:none;
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    box-shadow:0 15px 40px rgba(0,0,0,.08);
+
+}
+
+.profile-header{
+
+    background:linear-gradient(135deg,#dc2626,#b91c1c);
+
+    color:white;
+
+    padding:30px;
+
+    text-align:center;
+
+}
+
+.profile-header i{
+
+    font-size:60px;
+
+}
+
+.profile-header h2{
+
+    margin-top:10px;
+
+    font-weight:700;
+
+}
+
+.profile-body{
+
+    padding:35px;
+
+}
+
+.profile-body label{
+
+    font-weight:600;
+
+    margin-bottom:6px;
+
+}
+
+.form-control,
+.form-select{
+
+    height:50px;
+
+    border-radius:10px;
+
+}
+
+textarea.form-control{
+
+    height:auto;
+
+}
+
+.form-control:focus,
+.form-select:focus{
+
+    border-color:#dc2626;
+
+    box-shadow:0 0 0 .2rem rgba(220,38,38,.15);
+
+}
+
+.required{
+
+    color:red;
+
+}
+
+.radio-box{
+
+    display:flex;
+
+    gap:25px;
+
+    margin-top:8px;
+
+}
+
+.radio-box input{
+
+    margin-right:8px;
+
+}
+
+.save-btn{
+
+    height:55px;
+
+    border-radius:12px;
+
+    font-size:18px;
+
+    font-weight:600;
+
+}
+
+.save-btn:hover{
+
+    transform:translateY(-2px);
+
+}
+
+#dateDiv{
+
+    transition:.3s;
+
+}
+.notification-card{
+
+    transition:.25s;
+
+    cursor:pointer;
+
+}
+
+.notification-card:hover{
+
+    transform:translateY(-3px);
+
+    box-shadow:0 8px 20px rgba(0,0,0,.15);
+
+}

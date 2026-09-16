@@ -1,0 +1,107 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Hospital Approvals{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4 text-danger">
+        Pending Hospital Approvals
+    </h2>
+
+    {% if hospitals %}
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover">
+
+            <thead class="table-danger">
+
+                <tr>
+
+                    <th>ID</th>
+
+                    <th>Hospital Name</th>
+
+                    <th>License No.</th>
+
+                    <th>City</th>
+
+                    <th>Phone</th>
+
+                    <th>Status</th>
+
+                    <th width="220">Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for hospital in hospitals %}
+
+                <tr>
+
+                    <td>{{ hospital.id }}</td>
+
+                    <td>{{ hospital.hospital_name }}</td>
+
+                    <td>{{ hospital.license_number }}</td>
+
+                    <td>{{ hospital.city }}</td>
+
+                    <td>{{ hospital.phone }}</td>
+
+                    <td>
+
+                        <span class="badge bg-warning text-dark">
+
+                            {{ hospital.approval_status }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <a href="{{ url_for('approve_hospital', hospital_id=hospital.id) }}"
+                           class="btn btn-success btn-sm">
+
+                            Approve
+
+                        </a>
+
+                        <a href="{{ url_for('reject_hospital', hospital_id=hospital.id) }}"
+                           class="btn btn-danger btn-sm">
+
+                            Reject
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-success">
+
+        No hospitals are waiting for approval.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
