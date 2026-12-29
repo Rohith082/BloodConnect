@@ -1,0 +1,82 @@
+{% extends "layout/base.html" %}
+{% block title %}Smart Donor Matches | BloodConnect{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-cpu text-danger me-2"></i>Smart Donor Matching</h2>
+            <p class="text-muted mb-0">
+                Request <strong>{{ blood_request.request_uid }}</strong> &bull; Needs <span class="blood-pill">{{ blood_request.blood_group }}</span>
+                ({{ blood_request.units_required }} unit(s)) in <strong>{{ blood_request.city }}</strong>.
+                Compatible donor groups: <strong>{{ compatible_groups|join(', ') }}</strong>
+            </p>
+        </div>
+        <a href="{{ url_for('hospital.dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Donor</th>
+                        <th>Blood Group</th>
+                        <th>City</th>
+                        <th>Phone</th>
+                        <th>Distance</th>
+                        <th>Suitability Score</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in matches %}
+                    <tr>
+                        <td class="fw-bold">#{{ loop.index }}</td>
+                        <td>
+                            <div class="fw-semibold">
+                                {{ m.donor.user.name }}
+                                {% if m.donor.is_verified %}
+                                    <i class="bi bi-patch-check-fill text-primary" title="Verified Donor"></i>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">{{ m.donor.donor_uid or m.donor.id }}</small>
+                        </td>
+                        <td>
+                            <span class="blood-pill">{{ m.donor.blood_group }}</span>
+                            {% if m.is_exact %}<span class="badge bg-success ms-1">Exact</span>
+                            {% else %}<span class="badge bg-info text-dark ms-1">Compatible</span>{% endif %}
+                        </td>
+                        <td>{{ m.donor.city }}</td>
+                        <td>{{ m.donor.phone }}</td>
+                        <td>{{ "%.1f km"|format(m.distance) if m.distance is not none else 'N/A' }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-grow-1" style="height:8px; min-width:80px;">
+                                    <div class="progress-bar bg-success" style="width: {{ m.score }}%;"></div>
+                                </div>
+                                <span class="fw-bold small">{{ m.score }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if m.donor.id in already_sent_ids %}
+                                <span class="badge bg-secondary">Request Sent</span>
+                            {% else %}
+                                <form method="POST" action="{{ url_for('hospital.send_donor_request', donor_id=m.donor.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="request_id" value="{{ blood_request.id }}">
+                                    <button type="submit" class="btn btn-sm btn-danger">Notify &amp; Request</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No eligible compatible donors found right now.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

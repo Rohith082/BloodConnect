@@ -1,326 +1,127 @@
 {% extends "layout/base.html" %}
-
-{% block title %}BloodConnect | Home{% endblock %}
+{% set show_sidebar = false %}
+{% block title %}BloodConnect | Blood Donation &amp; Hospital Management{% endblock %}
 
 {% block content %}
-
-<!-- HERO SECTION -->
-
-<section class="hero">
-
+<section class="bc-hero">
     <div class="container">
-
-        <div class="row align-items-center">
-
-            <div class="col-lg-6">
-
-                <span class="badge bg-danger mb-3 fs-6">
-                    ❤️ Save Lives Every Day
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-7">
+                <span class="badge bg-danger bg-opacity-75 px-3 py-2 rounded-pill mb-3">
+                    <i class="bi bi-heart-pulse-fill me-1"></i> Every Drop Saves Lives
                 </span>
-
-                <h1>
-                    Donate Blood,
-                    <span class="text-danger">
-                        Save Lives
-                    </span>
+                <h1 class="display-4 fw-bold lh-sm mb-3">
+                    Intelligent Blood Donation &amp; <span class="text-warning">Hospital Network</span>
                 </h1>
-
-                <p class="mt-4">
-
-                    BloodConnect helps hospitals connect with nearby blood
-                    donors quickly and efficiently during emergencies.
-
+                <p class="lead opacity-75 mb-4">
+                    Connecting verified blood donors, hospitals, blood banks, and patients in real time with medically validated compatibility matching and live inventory tracking.
                 </p>
-
-                <div class="mt-4">
-
-                    <a href="/register" class="btn btn-danger btn-lg me-3">
-
-                        Become a Donor
-
+                <div class="d-flex flex-wrap gap-3">
+                    {% if not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-danger btn-lg px-4 fw-semibold">
+                            <i class="bi bi-person-plus-fill me-2"></i>Register Now
+                        </a>
+                    {% endif %}
+                    <a href="{{ url_for('main.find_blood') }}" class="btn btn-light btn-lg px-4 fw-semibold text-dark">
+                        <i class="bi bi-search me-2 text-danger"></i>Find Blood Donors
                     </a>
-
-                    <a href="{{ url_for('find_blood') }}" class="btn btn-outline-primary">
-                       Find Blood
-                     </a>
-
+                    <a href="{{ url_for('main.emergency_requests') }}" class="btn btn-outline-warning btn-lg px-4 fw-semibold">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Emergency Board
+                    </a>
                 </div>
-
             </div>
-
-
-
+            <div class="col-lg-5">
+                <div class="card p-4 text-dark bg-white bg-opacity-10 border-light border-opacity-25 text-white">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-activity text-danger me-2"></i>Live Platform Metrics</h5>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-white bg-opacity-10">
+                                <div class="fs-3 fw-bold">{{ total_donors }}</div>
+                                <div class="small opacity-75">Registered Donors</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-white bg-opacity-10">
+                                <div class="fs-3 fw-bold">{{ approved_hospitals }}</div>
+                                <div class="small opacity-75">Verified Hospitals</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-white bg-opacity-10">
+                                <div class="fs-3 fw-bold">{{ completed_donations }}</div>
+                                <div class="small opacity-75">Completed Donations</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-white bg-opacity-10">
+                                <div class="fs-3 fw-bold">{{ available_units }}</div>
+                                <div class="small opacity-75">Blood Units in Stock</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-
+    </div>
 </section>
 
-
-<!-- STATS -->
+{% if emergency_requests %}
+<section class="py-4 bg-danger bg-opacity-10 border-bottom">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="fw-bold text-danger mb-0">
+                <i class="bi bi-broadcast me-2"></i>Active Emergency Blood Requests ({{ active_requests_count }} Active)
+            </h5>
+            <a href="{{ url_for('main.emergency_requests') }}" class="btn btn-sm btn-danger">View All Requests</a>
+        </div>
+        <div class="row g-3">
+            {% for req in emergency_requests %}
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 p-3 border-danger border-opacity-25">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="blood-pill">{{ req.blood_group }}</span>
+                        <span class="badge bg-danger">EMERGENCY</span>
+                    </div>
+                    <h6 class="fw-bold mb-1">{{ req.display_hospital_name }}</h6>
+                    <p class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ req.city }} &bull; {{ req.units_required }} unit(s)</p>
+                    <small class="text-muted">ID: {{ req.request_uid or req.id }}</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
 
 <section class="py-5">
-
     <div class="container">
-
-        <div class="row text-center">
-
-            <div class="col-md-3">
-
-                <div class="card p-4 dashboard-card">
-
-                    <h2 class="text-danger">500+</h2>
-
-                    <p>Total Donors</p>
-
-                </div>
-
-            </div>
-
-            <div class="col-md-3">
-
-                <div class="card p-4 dashboard-card">
-
-                    <h2 class="text-primary">50+</h2>
-
-                    <p>Hospitals</p>
-
-                </div>
-
-            </div>
-
-            <div class="col-md-3">
-
-                <div class="card p-4 dashboard-card">
-
-                    <h2 class="text-success">1200+</h2>
-
-                    <p>Lives Saved</p>
-
-                </div>
-
-            </div>
-
-            <div class="col-md-3">
-
-                <div class="card p-4 dashboard-card">
-
-                    <h2 class="text-warning">75+</h2>
-
-                    <p>Blood Requests</p>
-
-                </div>
-
-            </div>
-
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Complete Healthcare Blood Management</h2>
+            <p class="text-muted">Built for donors, hospitals, patients, and administrators.</p>
         </div>
-
-    </div>
-
-</section>
-
-
-<!-- WHY CHOOSE -->
-
-<section class="py-5 bg-white">
-
-    <div class="container">
-
-        <h2 class="text-center section-title mb-5">
-
-            Why BloodConnect?
-
-        </h2>
-
-        <div class="row">
-
+        <div class="row g-4">
             <div class="col-md-4">
-
-                <div class="card p-4 h-100">
-
-                    <div class="text-center">
-
-                        <i class="bi bi-lightning-charge-fill text-danger display-4"></i>
-
-                        <h4 class="mt-3">
-
-                            Fast Matching
-
-                        </h4>
-
-                        <p>
-
-                            Hospitals instantly find nearby matching donors.
-
-                        </p>
-
-                    </div>
-
+                <div class="card h-100 p-4 kpi-card">
+                    <div class="kpi-icon bg-danger bg-opacity-10 text-danger mb-3"><i class="bi bi-cpu"></i></div>
+                    <h5 class="fw-bold">Smart Donor Matching</h5>
+                    <p class="text-muted small mb-0">Medically validated ABO/Rh compatibility matching ranked by donor eligibility, verification status, and geographic proximity.</p>
                 </div>
-
             </div>
-
             <div class="col-md-4">
-
-                <div class="card p-4 h-100">
-
-                    <div class="text-center">
-
-                        <i class="bi bi-shield-check text-primary display-4"></i>
-
-                        <h4 class="mt-3">
-
-                            Secure Platform
-
-                        </h4>
-
-                        <p>
-
-                            Safe login with verified hospitals and donors.
-
-                        </p>
-
-                    </div>
-
+                <div class="card h-100 p-4 kpi-card">
+                    <div class="kpi-icon bg-primary bg-opacity-10 text-primary mb-3"><i class="bi bi-box-seam"></i></div>
+                    <h5 class="fw-bold">Live Inventory &amp; Expiry</h5>
+                    <p class="text-muted small mb-0">Track blood stock by group and batch, receive automated low-stock and expiry alerts, and audit every collection or issue.</p>
                 </div>
-
             </div>
-
             <div class="col-md-4">
-
-                <div class="card p-4 h-100">
-
-                    <div class="text-center">
-
-                        <i class="bi bi-bell-fill text-success display-4"></i>
-
-                        <h4 class="mt-3">
-
-                            Instant Alerts
-
-                        </h4>
-
-                        <p>
-
-                            Receive emergency blood request notifications.
-
-                        </p>
-
-                    </div>
-
+                <div class="card h-100 p-4 kpi-card">
+                    <div class="kpi-icon bg-success bg-opacity-10 text-success mb-3"><i class="bi bi-calendar2-check"></i></div>
+                    <h5 class="fw-bold">Appointment Scheduling</h5>
+                    <p class="text-muted small mb-0">Donors can book, reschedule, or cancel slots at verified donation centers with double-booking prevention.</p>
                 </div>
-
             </div>
-
         </div>
-
     </div>
-
 </section>
-
-
-<!-- PROCESS -->
-
-<section class="py-5">
-
-    <div class="container">
-
-        <h2 class="text-center section-title mb-5">
-
-            How It Works
-
-        </h2>
-
-        <div class="row text-center">
-
-            <div class="col-md-3">
-
-                <i class="bi bi-person-plus-fill text-danger display-3"></i>
-
-                <h5 class="mt-3">
-
-                    Register
-
-                </h5>
-
-            </div>
-
-            <div class="col-md-3">
-
-                <i class="bi bi-file-earmark-check-fill text-primary display-3"></i>
-
-                <h5 class="mt-3">
-
-                    Complete Profile
-
-                </h5>
-
-            </div>
-
-            <div class="col-md-3">
-
-                <i class="bi bi-broadcast-pin text-success display-3"></i>
-
-                <h5 class="mt-3">
-
-                    Receive Requests
-
-                </h5>
-
-            </div>
-
-            <div class="col-md-3">
-
-                <i class="bi bi-heart-pulse-fill text-danger display-3"></i>
-
-                <h5 class="mt-3">
-
-                    Save a Life
-
-                </h5>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- CTA -->
-
-<section class="py-5">
-
-    <div class="container">
-
-        <div class="card bg-danger text-white text-center p-5">
-
-            <h2>
-
-                Every Donation Can Save Up To 3 Lives ❤️
-
-            </h2>
-
-            <p class="mt-3">
-
-                Join thousands of donors helping hospitals save lives.
-
-            </p>
-
-            <div class="mt-3">
-
-                <a href="/register"
-                   class="btn btn-light btn-lg">
-
-                    Register Now
-
-                </a>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
 {% endblock %}

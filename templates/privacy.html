@@ -1,0 +1,16 @@
+{% extends "layout/base.html" %}
+{% set show_sidebar = current_user.is_authenticated %}
+{% block title %}Privacy Policy | BloodConnect{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="card p-4">
+        <h2 class="fw-bold mb-3">Privacy Policy</h2>
+        <p class="text-muted">BloodConnect protects donor, patient, and hospital data using role-based access control, encrypted password hashing, and restricted contact visibility.</p>
+        <ul>
+            <li>Donor phone numbers are masked from unauthenticated public visitors and only visible to authorized hospitals and administrators.</li>
+            <li>Uploaded hospital verification documents are stored securely outside public web directories.</li>
+            <li>Administrative actions are recorded in tamper-evident audit logs for compliance.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

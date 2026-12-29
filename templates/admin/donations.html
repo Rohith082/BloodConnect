@@ -1,294 +1,53 @@
 {% extends "layout/base.html" %}
-
-{% block title %}Manage Donations{% endblock %}
+{% block title %}Donations | BloodConnect{% endblock %}
 
 {% block content %}
-
-<div class="container mt-4">
-
-    <div class="card shadow">
-
-        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-            <h3 class="mb-0">Manage Donations</h3>
-
-            <span class="badge bg-light text-dark">
-                Total Donations : {{ donations.total }}
-            </span>
-        </div>
-
-        <div class="card-body">
-
-            <!-- Search & Filter -->
-
-            <form method="GET" class="row g-3 mb-4">
-
-                <div class="col-md-5">
-
-                    <input type="text"
-                           class="form-control"
-                           name="search"
-                           placeholder="Search Donor or Hospital..."
-                           value="{{ search }}">
-
-                </div>
-
-                <div class="col-md-3">
-
-                    <select class="form-select" name="blood_group">
-
-                        <option value="">All Blood Groups</option>
-
-                        {% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
-
-                        <option value="{{ bg }}"
-                            {% if blood_group==bg %}selected{% endif %}>
-
-                            {{ bg }}
-
-                        </option>
-
-                        {% endfor %}
-
-                    </select>
-
-                </div>
-
-                <div class="col-md-2">
-
-                    <button class="btn btn-success w-100">
-
-                        Search
-
-                    </button>
-
-                </div>
-
-                <div class="col-md-2">
-
-                    <a href="{{ url_for('admin_donations') }}"
-                       class="btn btn-secondary w-100">
-
-                        Reset
-
-                    </a>
-
-                </div>
-
-            </form>
-
-            <!-- Table -->
-
-            <div class="table-responsive">
-
-                <table class="table table-bordered table-hover align-middle">
-
-                    <thead class="table-dark">
-
-                    <tr>
-
-                        <th>ID</th>
-
-                        <th>Donor</th>
-
-                        <th>Hospital</th>
-
-                        <th>Blood Group</th>
-
-                        <th>Donation Date</th>
-
-                        <th>Actions</th>
-
-                    </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                    {% for donation in donations.items %}
-
-                    <tr>
-
-                        <td>{{ donation.id }}</td>
-
-                        <td>
-
-                            {% if donation.donor %}
-
-                                {{ donation.donor.user.name }}
-
-                            {% else %}
-
-                                N/A
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-
-                            {% if donation.hospital %}
-
-                                {{ donation.hospital.hospital_name }}
-
-                            {% else %}
-
-                                N/A
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-
-                            {% if donation.donor %}
-
-                            <span class="badge bg-danger">
-
-                                {{ donation.donor.blood_group }}
-
-                            </span>
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-
-                            {% if donation.donation_date %}
-
-                                {{ donation.donation_date.strftime('%d-%m-%Y') }}
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-
-                            <a href="{{ url_for('admin_view_donation',
-                                    donation_id=donation.id) }}"
-                               class="btn btn-sm btn-primary">
-
-                                View
-
-                            </a>
-
-                            <a href="{{ url_for('admin_delete_donation',
-                                    donation_id=donation.id) }}"
-                               class="btn btn-sm btn-danger"
-                               onclick="return confirm('Delete this donation record?')">
-
-                                Delete
-
-                            </a>
-
-                        </td>
-
-                    </tr>
-
-                    {% else %}
-
-                    <tr>
-
-                        <td colspan="6" class="text-center text-muted">
-
-                            No donation records found.
-
-                        </td>
-
-                    </tr>
-
-                    {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-            <!-- Pagination -->
-
-            {% if donations.pages > 1 %}
-
-            <nav class="mt-4">
-
-                <ul class="pagination justify-content-center">
-
-                    {% if donations.has_prev %}
-
-                    <li class="page-item">
-
-                        <a class="page-link"
-                           href="{{ url_for('admin_donations',
-                                            page=donations.prev_num,
-                                            search=search,
-                                            blood_group=blood_group) }}">
-
-                            Previous
-
-                        </a>
-
-                    </li>
-
-                    {% endif %}
-
-                    {% for page_num in donations.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
-
-                        {% if page_num %}
-
-                        <li class="page-item {% if donations.page==page_num %}active{% endif %}">
-
-                            <a class="page-link"
-                               href="{{ url_for('admin_donations',
-                                                page=page_num,
-                                                search=search,
-                                                blood_group=blood_group) }}">
-
-                                {{ page_num }}
-
-                            </a>
-
-                        </li>
-
-                        {% else %}
-
-                        <li class="page-item disabled">
-
-                            <span class="page-link">...</span>
-
-                        </li>
-
-                        {% endif %}
-
-                    {% endfor %}
-
-                    {% if donations.has_next %}
-
-                    <li class="page-item">
-
-                        <a class="page-link"
-                           href="{{ url_for('admin_donations',
-                                            page=donations.next_num,
-                                            search=search,
-                                            blood_group=blood_group) }}">
-
-                            Next
-
-                        </a>
-
-                    </li>
-
-                    {% endif %}
-
-                </ul>
-
-            </nav>
-
-            {% endif %}
-
-        </div>
-
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Completed Donations</h2>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
     </div>
 
-</div>
+    <div class="card p-3 mb-4">
+        <form method="GET" class="row g-2">
+            <div class="col-md-6"><input type="text" name="search" class="form-control" placeholder="Search donor or hospital..." value="{{ search }}"></div>
+            <div class="col-md-4">
+                <select name="blood_group" class="form-select">
+                    <option value="">All Blood Groups</option>
+                    {% for bg in blood_groups %}<option value="{{ bg }}" {% if blood_group == bg %}selected{% endif %}>{{ bg }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2"><button type="submit" class="btn btn-danger w-100">Filter</button></div>
+        </form>
+    </div>
 
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>ID</th><th>Donor</th><th>Blood</th><th>Hospital</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for d in donations.items %}
+                    <tr>
+                        <td>{{ d.id }}</td>
+                        <td>{{ d.donor.user.name }}</td>
+                        <td><span class="blood-pill">{{ d.blood_group or d.donor.blood_group }}</span></td>
+                        <td>{{ d.hospital.hospital_name }}</td>
+                        <td>{{ d.donation_date.strftime('%d %b %Y') if d.donation_date else '-' }}</td>
+                        <td><span class="badge bg-success">{{ d.status }}</span></td>
+                        <td class="d-flex gap-1">
+                            <a href="{{ url_for('admin.view_donation', donation_id=d.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                            <form method="POST" action="{{ url_for('admin.delete_donation', donation_id=d.id) }}" onsubmit="return confirm('Delete this donation record?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No donations found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 {% endblock %}

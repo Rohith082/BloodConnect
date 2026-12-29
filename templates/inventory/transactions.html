@@ -1,0 +1,54 @@
+{% extends "layout/base.html" %}
+{% block title %}Inventory Transactions | BloodConnect{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0"><i class="bi bi-clock-history text-danger me-2"></i>Inventory Transaction History</h2>
+        <a href="{{ url_for('inventory.index') }}" class="btn btn-outline-secondary">Back to Inventory</a>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Blood Group</th>
+                        <th>Units</th>
+                        <th>Reference</th>
+                        <th>Hospital</th>
+                        <th>Performed By</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions.items %}
+                    <tr>
+                        <td>{{ tx.created_at.strftime('%d %b %Y %H:%M') }}</td>
+                        <td>
+                            {% if tx.transaction_type == 'Collection' %}
+                                <span class="badge bg-success">Collection</span>
+                            {% elif tx.transaction_type == 'Issue' %}
+                                <span class="badge bg-primary">Issue</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ tx.transaction_type }}</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="blood-pill">{{ tx.blood_group }}</span></td>
+                        <td class="fw-bold">{{ tx.units }}</td>
+                        <td>{{ tx.reference_id or '-' }}</td>
+                        <td>{{ tx.hospital.hospital_name if tx.hospital else 'Central Bank' }}</td>
+                        <td>{{ tx.actor.name if tx.actor else 'System' }}</td>
+                        <td class="small text-muted">{{ tx.notes or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No inventory transactions recorded yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

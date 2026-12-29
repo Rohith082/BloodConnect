@@ -1,194 +1,128 @@
-
 {% extends "layout/base.html" %}
-
-{% block title %}Find Blood{% endblock %}
+{% set show_sidebar = current_user.is_authenticated %}
+{% block title %}Find Blood Donors | BloodConnect{% endblock %}
 
 {% block content %}
-
-<div class="container mt-4">
-
-    <h2 class="text-center text-danger mb-4">
-        Find Blood Donors
-    </h2>
-
-    <div class="card shadow mb-4">
-        <div class="card-body">
-
-            <form method="GET" action="{{ url_for('find_blood') }}">
-
-                <div class="row g-3">
-
-                    <div class="col-md-5">
-
-                        <label class="form-label">
-                            Blood Group
-                        </label>
-
-                        <select name="blood_group"
-                                class="form-select"
-                                required>
-
-                            <option value="">
-                                Select Blood Group
-                            </option>
-
-                            {% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
-
-                            <option value="{{ bg }}"
-                                {% if request.args.get('blood_group') == bg %}
-                                    selected
-                                {% endif %}>
-                                {{ bg }}
-                            </option>
-
-                            {% endfor %}
-
-                        </select>
-
-                    </div>
-
-                    <div class="col-md-5">
-
-                        <label class="form-label">
-                            City
-                        </label>
-
-                        <input type="text"
-                               name="city"
-                               class="form-control"
-                               placeholder="Enter City"
-                               value="{{ request.args.get('city', '') }}"
-                               required>
-
-                    </div>
-
-                    <div class="col-md-2 d-flex align-items-end">
-
-                        <button type="submit"
-                                class="btn btn-danger w-100">
-                            Search
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </form>
-
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-search text-danger me-2"></i>Find Compatible Blood Donors</h2>
+            <p class="text-muted mb-0">Medically validated ABO/Rh compatibility and proximity ranking.</p>
         </div>
     </div>
 
+    <div class="card p-4 mb-4">
+        <form method="GET" action="{{ url_for('main.find_blood') }}">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Required Blood Group</label>
+                    <select name="blood_group" class="form-select" required>
+                        <option value="">Select Blood Group</option>
+                        {% for bg in blood_groups %}
+                        <option value="{{ bg }}" {% if request.args.get('blood_group') == bg %}selected{% endif %}>{{ bg }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">City</label>
+                    <input type="text" name="city" class="form-control" placeholder="e.g. Hyderabad" value="{{ request.args.get('city', '') }}" required>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="compatible" value="1" id="compatCheck" {% if include_compatible %}checked{% endif %}>
+                        <label class="form-check-label small" for="compatCheck">Include compatible groups</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-danger w-100 fw-semibold">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
 
     {% if donors %}
-
-    <div class="card shadow">
-
-        <div class="card-header bg-danger text-white">
-            Available Donors
+    <div class="card overflow-hidden">
+        <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+            <span class="fw-bold">Matching Donors ({{ donors|length }})</span>
+            <span class="small text-muted">Sorted by eligibility, exact match &amp; distance</span>
         </div>
-
-        <div class="card-body">
-
-            <div class="table-responsive">
-
-                <table class="table table-bordered table-hover">
-
-                    <thead class="table-danger">
-
-                        <tr>
-                            <th>Name</th>
-                            <th>Blood Group</th>
-                            <th>City</th>
-                            <th>Phone</th>
-                            <th>Distance</th>
-                            <th>Action</th>
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        {% for donor in donors %}
-
-                        <tr>
-
-                            <td>
-                                {{ donor.user.name }}
-                            </td>
-
-                            <td>
-                                <strong>
-                                    {{ donor.blood_group }}
-                                </strong>
-                            </td>
-
-                            <td>
-                                {{ donor.city }}
-                            </td>
-
-                            <td>
-                                {{ donor.phone }}
-                            </td>
-
-                            <td>
-
-                                {% if donor.distance is not none %}
-
-                                    <span class="badge bg-primary">
-
-                                        📍 {{ "%.2f"|format(donor.distance) }} km
-
-                                    </span>
-
-                                {% else %}
-
-                                    <span class="text-muted">
-                                        Distance unavailable
-                                    </span>
-
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Donor</th>
+                        <th>Blood Group</th>
+                        <th>City</th>
+                        <th>Contact</th>
+                        <th>Eligibility</th>
+                        <th>Distance</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in donors %}
+                    {% set donor = item.donor %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ donor.user.name }}
+                                {% if donor.is_verified %}
+                                    <i class="bi bi-patch-check-fill text-primary" title="Verified Donor"></i>
                                 {% endif %}
-
-                            </td>
-
-                            <td>
-
-                                <a href="{{ url_for('send_donor_request', donor_id=donor.id) }}"
-                                   class="btn btn-danger btn-sm">
-
-                                    Send Request
-
-                                </a>
-
-                            </td>
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
+                            </div>
+                            <small class="text-muted">{{ donor.donor_uid or '' }}</small>
+                        </td>
+                        <td>
+                            <span class="blood-pill">{{ donor.blood_group }}</span>
+                            {% if not item.is_exact %}
+                                <span class="badge bg-info text-dark ms-1">Compatible</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ donor.city }}</td>
+                        <td>
+                            {% if current_user.is_authenticated and current_user.role in ('hospital', 'admin') %}
+                                {{ donor.phone }}
+                            {% else %}
+                                <span class="text-muted small"><i class="bi bi-lock-fill me-1"></i>Login as Hospital</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.eligible %}
+                                <span class="badge bg-success">Eligible</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark" title="{{ item.eligibility_reasons|join(' ') }}">Cooling Period</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.distance is not none %}
+                                <span class="badge bg-primary bg-opacity-10 text-primary">{{ "%.1f"|format(item.distance) }} km</span>
+                            {% else %}
+                                <span class="text-muted small">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if current_user.is_authenticated and current_user.role == 'hospital' %}
+                                <form method="POST" action="{{ url_for('hospital.send_donor_request', donor_id=donor.id) }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Send Request</button>
+                                </form>
+                            {% else %}
+                                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-sm">Hospital Login</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
-
     </div>
-
     {% elif request.args.get('blood_group') and request.args.get('city') %}
-
-    <div class="alert alert-warning text-center">
-
-        No available donors found for
-        <strong>{{ request.args.get('blood_group') }}</strong>
-        in
-        <strong>{{ request.args.get('city') }}</strong>.
-
+    <div class="card empty-state">
+        <i class="bi bi-droplet"></i>
+        <h5>No matching available donors found</h5>
+        <p class="mb-0">Try enabling "Include compatible groups" or searching a nearby city.</p>
     </div>
-
     {% endif %}
-
 </div>
-
 {% endblock %}
-```

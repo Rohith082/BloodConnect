@@ -1,0 +1,92 @@
+{% extends "layout/base.html" %}
+{% set show_sidebar = current_user.is_authenticated %}
+{% block title %}Emergency Blood Requests | BloodConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold text-danger mb-1"><i class="bi bi-exclamation-triangle-fill me-2"></i>Emergency &amp; Active Blood Requests</h2>
+            <p class="text-muted mb-0">Real-time active requests requiring urgent donor support.</p>
+        </div>
+        {% if current_user.is_authenticated and current_user.role == 'patient' %}
+            <a href="{{ url_for('patient.create_request') }}" class="btn btn-danger"><i class="bi bi-plus-circle me-1"></i>Submit Request</a>
+        {% elif current_user.is_authenticated and current_user.role == 'hospital' %}
+            <a href="{{ url_for('hospital.create_request') }}" class="btn btn-danger"><i class="bi bi-plus-circle me-1"></i>Create Hospital Request</a>
+        {% endif %}
+    </div>
+
+    <div class="card p-3 mb-4">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <select name="blood_group" class="form-select">
+                    <option value="">All Blood Groups</option>
+                    {% for bg in blood_groups %}
+                    <option value="{{ bg }}" {% if blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <input type="text" name="city" class="form-control" placeholder="Filter by city..." value="{{ city }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-danger w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+
+    {% if requests_page.items %}
+    <div class="row g-3">
+        {% for req in requests_page.items %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 p-4 {% if req.emergency %}border-danger{% endif %}">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="blood-pill">{{ req.blood_group }}</span>
+                    {% if req.emergency %}
+                        <span class="badge bg-danger">EMERGENCY</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">{{ req.urgency }}</span>
+                    {% endif %}
+                </div>
+                <h5 class="fw-bold mb-1">{{ req.display_hospital_name }}</h5>
+                <p class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>{{ req.city }} &bull; {{ req.units_required }} unit(s)</p>
+                <div class="small mb-3">
+                    <div><strong>Request ID:</strong> {{ req.request_uid or req.id }}</div>
+                    <div><strong>Required Before:</strong> {{ req.required_before.strftime('%d %b %Y') if req.required_before else 'ASAP' }}</div>
+                    <div><strong>Status:</strong> <span class="badge bg-secondary">{{ req.status }}</span></div>
+                </div>
+                {% if current_user.is_authenticated and current_user.role == 'donor' %}
+                <form method="POST" action="{{ url_for('donor.accept_request', request_id=req.id) }}" class="mt-auto">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger btn-sm w-100">Accept &amp; Donate</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if requests_page.pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% for p in requests_page.iter_pages() %}
+                {% if p %}
+                <li class="page-item {% if p == requests_page.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('main.emergency_requests', page=p, blood_group=blood_group, city=city) }}">{{ p }}</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="card empty-state">
+        <i class="bi bi-check-circle text-success"></i>
+        <h5>No active blood requests matching your filter</h5>
+        <p class="mb-0">All urgent requests in this area have been fulfilled.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "layout/base.html" %}
+{% block title %}Reports &amp; Analytics | BloodConnect{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-bar-chart-line-fill text-danger me-2"></i>Reports &amp; Analytics</h2>
+            <p class="text-muted mb-0">Inventory breakdown, hospital-wise requests, and downloadable reports.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin.export_excel') }}" class="btn btn-success"><i class="bi bi-file-earmark-excel me-1"></i>Download Excel (.xlsx)</a>
+            <a href="{{ url_for('admin.export_pdf') }}" class="btn btn-danger"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF (.pdf)</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <h5 class="fw-bold mb-3">Available Blood Stock by Group</h5>
+                <table class="table table-sm">
+                    <thead><tr><th>Blood Group</th><th>Available Units</th></tr></thead>
+                    <tbody>
+                        {% for bg in blood_groups %}
+                        <tr>
+                            <td><span class="blood-pill">{{ bg }}</span></td>
+                            <td class="fw-bold">{{ stock_map.get(bg, 0) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Request Status Summary</h5>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Status</th><th>Count</th></tr></thead>
+                    <tbody>
+                        {% for st, cnt in status_stats %}
+                        <tr><td>{{ st }}</td><td class="fw-bold">{{ cnt }}</td></tr>
+                        {% else %}
+                        <tr><td colspan="2" class="text-muted">No requests recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card p-4">
+                <h5 class="fw-bold mb-3">Hospital-Wise Blood Requests</h5>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Hospital</th><th>Total Requests</th></tr></thead>
+                    <tbody>
+                        {% for hname, cnt in hosp_stats %}
+                        <tr><td>{{ hname }}</td><td class="fw-bold">{{ cnt }}</td></tr>
+                        {% else %}
+                        <tr><td colspan="2" class="text-muted">No hospital requests recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

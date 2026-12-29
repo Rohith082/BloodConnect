@@ -1,0 +1,118 @@
+<aside id="appSidebar" class="bc-sidebar">
+    {% set ep = request.endpoint or '' %}
+
+    {% if current_user.role == 'admin' %}
+        <div class="sidebar-heading">Administration</div>
+        <nav class="nav flex-column mb-3">
+            <a class="nav-link {% if ep == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+                <i class="bi bi-speedometer2"></i> Overview
+            </a>
+            <a class="nav-link {% if ep == 'admin.hospital_approvals' %}active{% endif %}" href="{{ url_for('admin.hospital_approvals') }}">
+                <i class="bi bi-patch-check"></i> Hospital Approvals
+            </a>
+            <a class="nav-link {% if 'admin.donor' in ep %}active{% endif %}" href="{{ url_for('admin.donors') }}">
+                <i class="bi bi-people"></i> Donors
+            </a>
+            <a class="nav-link {% if ep == 'admin.hospitals' %}active{% endif %}" href="{{ url_for('admin.hospitals') }}">
+                <i class="bi bi-hospital"></i> Hospitals
+            </a>
+            <a class="nav-link {% if 'admin.request' in ep or ep == 'admin.requests' %}active{% endif %}" href="{{ url_for('admin.requests') }}">
+                <i class="bi bi-droplet-half"></i> Blood Requests
+            </a>
+            <a class="nav-link {% if 'inventory.' in ep %}active{% endif %}" href="{{ url_for('inventory.index') }}">
+                <i class="bi bi-box-seam"></i> Blood Inventory
+            </a>
+            <a class="nav-link {% if 'appointments.' in ep %}active{% endif %}" href="{{ url_for('appointments.index') }}">
+                <i class="bi bi-calendar-check"></i> Appointments
+            </a>
+            <a class="nav-link {% if 'admin.donation' in ep or ep == 'admin.donations' %}active{% endif %}" href="{{ url_for('admin.donations') }}">
+                <i class="bi bi-heart-pulse"></i> Donations
+            </a>
+            <a class="nav-link {% if ep == 'admin.reports' %}active{% endif %}" href="{{ url_for('admin.reports') }}">
+                <i class="bi bi-bar-chart-line"></i> Reports & Export
+            </a>
+            <a class="nav-link {% if ep == 'admin.users' %}active{% endif %}" href="{{ url_for('admin.users') }}">
+                <i class="bi bi-person-gear"></i> Users
+            </a>
+            <a class="nav-link {% if ep == 'admin.audit_logs' %}active{% endif %}" href="{{ url_for('admin.audit_logs') }}">
+                <i class="bi bi-shield-lock"></i> Audit Logs
+            </a>
+            <a class="nav-link {% if ep == 'admin.support_tickets' %}active{% endif %}" href="{{ url_for('admin.support_tickets') }}">
+                <i class="bi bi-life-preserver"></i> Support Tickets
+            </a>
+        </nav>
+
+    {% elif current_user.role == 'donor' %}
+        <div class="sidebar-heading">Donor Portal</div>
+        <nav class="nav flex-column mb-3">
+            <a class="nav-link {% if ep == 'donor.dashboard' %}active{% endif %}" href="{{ url_for('donor.dashboard') }}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a class="nav-link {% if 'appointments.' in ep %}active{% endif %}" href="{{ url_for('appointments.index') }}">
+                <i class="bi bi-calendar-plus"></i> Appointments
+            </a>
+            <a class="nav-link {% if ep == 'donor.history' %}active{% endif %}" href="{{ url_for('donor.history') }}">
+                <i class="bi bi-clock-history"></i> Donation History
+            </a>
+            <a class="nav-link {% if ep == 'donor.edit_profile' %}active{% endif %}" href="{{ url_for('donor.edit_profile') }}">
+                <i class="bi bi-person-badge"></i> Donor Profile
+            </a>
+            <a class="nav-link {% if ep == 'main.notifications' %}active{% endif %}" href="{{ url_for('main.notifications') }}">
+                <i class="bi bi-bell"></i> Notifications
+            </a>
+        </nav>
+
+    {% elif current_user.role == 'hospital' %}
+        <div class="sidebar-heading">Hospital Portal</div>
+        <nav class="nav flex-column mb-3">
+            <a class="nav-link {% if ep == 'hospital.dashboard' %}active{% endif %}" href="{{ url_for('hospital.dashboard') }}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a class="nav-link {% if ep == 'hospital.create_request' %}active{% endif %}" href="{{ url_for('hospital.create_request') }}">
+                <i class="bi bi-plus-circle"></i> New Blood Request
+            </a>
+            <a class="nav-link {% if 'inventory.' in ep %}active{% endif %}" href="{{ url_for('inventory.index') }}">
+                <i class="bi bi-box-seam"></i> Blood Inventory
+            </a>
+            <a class="nav-link {% if 'appointments.' in ep %}active{% endif %}" href="{{ url_for('appointments.index') }}">
+                <i class="bi bi-calendar-check"></i> Appointments
+            </a>
+            <a class="nav-link {% if ep == 'hospital.history' %}active{% endif %}" href="{{ url_for('hospital.history') }}">
+                <i class="bi bi-heart-pulse"></i> Completed Donations
+            </a>
+            <a class="nav-link {% if ep == 'main.find_blood' %}active{% endif %}" href="{{ url_for('main.find_blood') }}">
+                <i class="bi bi-search"></i> Find Donors
+            </a>
+            <a class="nav-link {% if ep == 'hospital.edit_profile' %}active{% endif %}" href="{{ url_for('hospital.edit_profile') }}">
+                <i class="bi bi-building-gear"></i> Hospital Profile
+            </a>
+        </nav>
+
+    {% elif current_user.role == 'patient' %}
+        <div class="sidebar-heading">Patient Portal</div>
+        <nav class="nav flex-column mb-3">
+            <a class="nav-link {% if ep == 'patient.dashboard' %}active{% endif %}" href="{{ url_for('patient.dashboard') }}">
+                <i class="bi bi-speedometer2"></i> My Requests
+            </a>
+            <a class="nav-link {% if ep == 'patient.create_request' %}active{% endif %}" href="{{ url_for('patient.create_request') }}">
+                <i class="bi bi-plus-circle"></i> Request Blood
+            </a>
+            <a class="nav-link {% if ep == 'main.find_blood' %}active{% endif %}" href="{{ url_for('main.find_blood') }}">
+                <i class="bi bi-search"></i> Find Donors
+            </a>
+            <a class="nav-link {% if ep == 'main.notifications' %}active{% endif %}" href="{{ url_for('main.notifications') }}">
+                <i class="bi bi-bell"></i> Notifications
+            </a>
+        </nav>
+    {% endif %}
+
+    <div class="sidebar-heading">General</div>
+    <nav class="nav flex-column">
+        <a class="nav-link {% if ep == 'auth.account_settings' %}active{% endif %}" href="{{ url_for('auth.account_settings') }}">
+            <i class="bi bi-gear"></i> Account Settings
+        </a>
+        <a class="nav-link text-danger" href="{{ url_for('auth.logout') }}">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+    </nav>
+</aside>

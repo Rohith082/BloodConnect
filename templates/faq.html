@@ -1,0 +1,37 @@
+{% extends "layout/base.html" %}
+{% set show_sidebar = current_user.is_authenticated %}
+{% block title %}FAQ &amp; Help | BloodConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="fw-bold mb-1"><i class="bi bi-question-circle-fill text-danger me-2"></i>Frequently Asked Questions</h2>
+    <p class="text-muted mb-4">Everything you need to know about donating blood, requesting blood, and hospital verification.</p>
+
+    <div class="accordion shadow-sm" id="faqAccordion">
+        <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#f1">Who is eligible to donate blood?</button></h2>
+            <div id="f1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">Donors must be between 18 and 65 years old, weigh at least 50 kg, be in good general health, and respect the post-donation recovery interval (90 days for males, 120 days for females).</div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2">How does Smart Donor Matching work?</button></h2>
+            <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">BloodConnect uses medically validated ABO/Rh compatibility rules, checks donor eligibility and verification status, and ranks donors by city match and geographic proximity.</div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3">How are hospitals verified?</button></h2>
+            <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">Hospitals submit their official license number and registration document during onboarding. An administrator reviews and approves the hospital before it can submit requests or manage blood inventory.</div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4">How can patients submit an emergency blood request?</button></h2>
+            <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">Register as a Patient/Requester, open the Patient Portal, and submit a blood request with urgency set to Emergency. Compatible donors and administrators are notified immediately.</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

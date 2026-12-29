@@ -1,0 +1,47 @@
+{% extends "layout/base.html" %}
+{% block title %}Track Request {{ blood_request.request_uid }} | BloodConnect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Request {{ blood_request.request_uid or blood_request.id }}</h2>
+        <a href="{{ url_for('patient.dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="card p-4 mb-4">
+        <div class="row g-3">
+            <div class="col-md-3"><strong>Patient:</strong> {{ blood_request.patient_name or current_user.name }}</div>
+            <div class="col-md-3"><strong>Blood Group:</strong> <span class="blood-pill">{{ blood_request.blood_group }}</span></div>
+            <div class="col-md-3"><strong>Units:</strong> {{ blood_request.units_required }}</div>
+            <div class="col-md-3"><strong>Status:</strong> <span class="badge bg-primary">{{ blood_request.status }}</span></div>
+            <div class="col-md-4"><strong>Hospital:</strong> {{ blood_request.display_hospital_name }}</div>
+            <div class="col-md-4"><strong>City:</strong> {{ blood_request.city }}</div>
+            <div class="col-md-4"><strong>Urgency:</strong> {{ blood_request.urgency }}</div>
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <h5 class="fw-bold mb-3">Smart Matched Compatible Donors ({{ matches|length }})</h5>
+        {% if matches %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Donor ID</th><th>Blood Group</th><th>City</th><th>Match Score</th><th>Distance</th></tr></thead>
+                <tbody>
+                    {% for m in matches %}
+                    <tr>
+                        <td>{{ m.donor.donor_uid or m.donor.id }} {% if m.donor.is_verified %}<i class="bi bi-patch-check-fill text-primary"></i>{% endif %}</td>
+                        <td><span class="blood-pill">{{ m.donor.blood_group }}</span></td>
+                        <td>{{ m.donor.city }}</td>
+                        <td><span class="badge bg-success">{{ m.score }}%</span></td>
+                        <td>{{ "%.1f km"|format(m.distance) if m.distance is not none else 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No eligible compatible donors currently available in this area.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

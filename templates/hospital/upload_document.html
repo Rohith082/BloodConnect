@@ -37,6 +37,7 @@
                     {% endwith %}
 
                     <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                         <div class="mb-3">
 
@@ -75,7 +76,7 @@
 
                         <div class="d-flex justify-content-between">
 
-                            <a href="{{ url_for('hospital_dashboard') }}"
+                            <a href="{{ url_for('hospital.dashboard') }}"
                                class="btn btn-secondary">
 
                                 <i class="bi bi-arrow-left"></i>

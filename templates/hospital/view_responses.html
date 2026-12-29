@@ -83,7 +83,7 @@
 
                     {% if response.response == "Accepted" %}
 
-                        <a href="{{ url_for('complete_donation', response_id=response.id) }}"
+                        <a href="{{ url_for('hospital.complete_donation', response_id=response.id) }}"
                            class="btn btn-success">
 
                             <i class="bi bi-check-circle-fill"></i>
@@ -126,7 +126,7 @@
 
     {% endif %}
 
-    <a href="{{ url_for('hospital_dashboard') }}"
+    <a href="{{ url_for('hospital.dashboard') }}"
        class="btn btn-secondary">
 
         ← Back to Dashboard

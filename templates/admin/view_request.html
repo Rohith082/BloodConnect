@@ -1,156 +1,60 @@
 {% extends "layout/base.html" %}
-
-{% block title %}Blood Request Details{% endblock %}
+{% block title %}Request Details | BloodConnect{% endblock %}
 
 {% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Request {{ request.request_uid or request.id }}</h2>
+        <a href="{{ url_for('admin.requests') }}" class="btn btn-outline-secondary">Back to Requests</a>
+    </div>
 
-<div class="container py-5">
+    <div class="card p-4 mb-4">
+        <div class="row g-3">
+            <div class="col-md-4"><strong>Source:</strong> {{ request.display_hospital_name }}</div>
+            <div class="col-md-4"><strong>Blood Group:</strong> <span class="blood-pill">{{ request.blood_group }}</span></div>
+            <div class="col-md-4"><strong>Units:</strong> {{ request.units_required }}</div>
+            <div class="col-md-4"><strong>City:</strong> {{ request.city }}</div>
+            <div class="col-md-4"><strong>Urgency:</strong> {{ request.urgency }}</div>
+            <div class="col-md-4"><strong>Status:</strong> <span class="badge bg-primary">{{ request.status }}</span></div>
+        </div>
+        <hr>
+        <form method="POST" action="{{ url_for('admin.update_request_status', request_id=request.id) }}" class="row g-2 align-items-end">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Update Status</label>
+                <select name="status" class="form-select">
+                    {% for st in ['Pending', 'Approved', 'Rejected', 'Completed'] %}
+                    <option value="{{ st }}" {% if request.status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label fw-semibold">Admin Notes</label>
+                <input type="text" name="admin_notes" class="form-control" value="{{ request.admin_notes or '' }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-danger w-100">Update Status</button>
+            </div>
+        </form>
+    </div>
 
-<div class="card shadow">
-
-<div class="card-header bg-danger text-white">
-
-<h3>Blood Request Details</h3>
-
+    <div class="card p-4">
+        <h5 class="fw-bold mb-3">Donor Responses ({{ responses|length }})</h5>
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Donor</th><th>Blood Group</th><th>Response</th><th>Time</th></tr></thead>
+            <tbody>
+                {% for r in responses %}
+                <tr>
+                    <td>{{ r.donor.user.name }}</td>
+                    <td><span class="blood-pill">{{ r.donor.blood_group }}</span></td>
+                    <td>{{ r.response }}</td>
+                    <td>{{ r.response_time.strftime('%d %b %Y %H:%M') if r.response_time else '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-muted">No donor responses yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
-
-<div class="card-body">
-
-<table class="table table-bordered">
-
-<tr>
-<th>Hospital</th>
-<td>{{ request.hospital.hospital_name }}</td>
-</tr>
-
-<tr>
-<th>Blood Group</th>
-<td>{{ request.blood_group }}</td>
-</tr>
-
-<tr>
-<th>Units Required</th>
-<td>{{ request.units_required }}</td>
-</tr>
-
-<tr>
-<th>City</th>
-<td>{{ request.city }}</td>
-</tr>
-
-<tr>
-<th>Urgency</th>
-<td>{{ request.urgency }}</td>
-</tr>
-
-<tr>
-<th>Status</th>
-<td>{{ request.status }}</td>
-</tr>
-
-<tr>
-<th>Required Before</th>
-<td>{{ request.required_before }}</td>
-</tr>
-
-<tr>
-<th>Created</th>
-<td>{{ request.created_at.strftime('%d-%m-%Y') }}</td>
-</tr>
-
-</table>
-
-<hr>
-
-<h4>Donor Responses</h4>
-
-{% if responses %}
-
-<table class="table table-striped">
-
-<thead>
-
-<tr>
-
-<th>Donor</th>
-
-<th>Blood Group</th>
-
-<th>Phone</th>
-
-<th>Status</th>
-
-<th>Response Time</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-{% for response in responses %}
-
-<tr>
-
-<td>{{ response.donor.user.name }}</td>
-
-<td>{{ response.donor.blood_group }}</td>
-
-<td>{{ response.donor.phone }}</td>
-
-<td>{{ response.response }}</td>
-
-<td>{{ response.response_time }}</td>
-
-</tr>
-
-{% endfor %}
-
-</tbody>
-
-</table>
-
-{% else %}
-
-<div class="alert alert-warning">
-
-No donor has responded yet.
-
-</div>
-
-{% endif %}
-
-{% if donation %}
-
-<hr>
-
-<div class="alert alert-success">
-
-<strong>Donation Completed</strong><br>
-
-Donor :
-{{ donation.donor.user.name }}
-
-<br>
-
-Completed On :
-{{ donation.donation_date }}
-
-</div>
-
-{% endif %}
-
-<a href="{{ url_for('admin_requests') }}"
-class="btn btn-secondary">
-
-Back
-
-</a>
-
-</div>
-
-</div>
-
-</div>
-
 {% endblock %}

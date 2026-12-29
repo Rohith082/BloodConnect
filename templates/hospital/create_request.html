@@ -1,201 +1,64 @@
 {% extends "layout/base.html" %}
-
-{% block title %}Create Blood Request{% endblock %}
+{% block title %}Create Blood Request | BloodConnect{% endblock %}
 
 {% block content %}
-
-<div class="container py-5">
-
+<div class="container py-4">
     <div class="row justify-content-center">
-
-        <div class="col-lg-7">
-
-            <div class="card profile-card">
-
-                <div class="profile-header">
-
-                    <i class="bi bi-droplet-fill"></i>
-
-                    <h2>Create Blood Request</h2>
-
-                    <p>
-                        Fill the details below to request blood from nearby donors.
-                    </p>
-
-                </div>
-
-                <div class="profile-body">
-
-                    <form method="POST">
-
-                        <!-- Blood Group -->
-
-                        <div class="mb-3">
-
-                            <label class="form-label">
-                                Blood Group
-                                <span class="required">*</span>
-                            </label>
-
-                            <select
-                                class="form-select"
-                                name="blood_group"
-                                required>
-
+        <div class="col-lg-8">
+            <div class="card p-4">
+                <h3 class="fw-bold mb-1"><i class="bi bi-droplet-fill text-danger me-2"></i>Create Blood Request</h3>
+                <p class="text-muted mb-4">Smart Donor Matching will automatically notify eligible compatible donors.</p>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Blood Group</label>
+                            <select name="blood_group" class="form-select" required>
                                 <option value="">Select Blood Group</option>
-
-                                <option>A+</option>
-                                <option>A-</option>
-                                <option>B+</option>
-                                <option>B-</option>
-                                <option>AB+</option>
-                                <option>AB-</option>
-                                <option>O+</option>
-                                <option>O-</option>
-
+                                {% for bg in blood_groups %}<option value="{{ bg }}">{{ bg }}</option>{% endfor %}
                             </select>
-
                         </div>
-
-
-                        <!-- Units -->
-
-                        <div class="mb-3">
-
-                            <label class="form-label">
-                                Units Required
-                                <span class="required">*</span>
-                            </label>
-
-                            <input
-                                type="number"
-                                class="form-control"
-                                name="units_required"
-                                min="1"
-                                required>
-
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Units Required</label>
+                            <input type="number" name="units_required" class="form-control" min="1" max="50" value="1" required>
                         </div>
-
-
-                        <!-- City -->
-
-                        <div class="mb-3">
-
-                            <label class="form-label">
-                                City
-                                <span class="required">*</span>
-                            </label>
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                name="city"
-                                required>
-
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">City</label>
+                            <input type="text" name="city" class="form-control" required>
                         </div>
-
-
-                        <!-- Urgency -->
-
-                        <div class="mb-3">
-
-                            <label class="form-label">
-                                Urgency
-                                <span class="required">*</span>
-                            </label>
-
-                            <select
-                                class="form-select"
-                                name="urgency"
-                                required>
-
-                                <option value="">Select</option>
-
-                                <option>Normal</option>
-                                <option>High</option>
-                                <option>Critical</option>
-
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Urgency Level</label>
+                            <select name="urgency" class="form-select" required>
+                                <option value="Normal">Normal</option>
+                                <option value="Urgent">Urgent</option>
+                                <option value="Emergency">Emergency</option>
                             </select>
-
                         </div>
-
-
-                        <!-- Emergency Request -->
-
-                        <div class="mb-4">
-
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Required Before</label>
+                            <input type="date" name="required_before" class="form-control" min="{{ today }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Patient Name (Optional)</label>
+                            <input type="text" name="patient_name" class="form-control" placeholder="Confidential or initials">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Medical Reason / Notes</label>
+                            <textarea name="medical_reason" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-12">
                             <div class="form-check">
-
-                                <input
-                                    class="form-check-input"
-                                    type="checkbox"
-                                    name="emergency"
-                                    id="emergency">
-
-                                <label
-                                    class="form-check-label"
-                                    for="emergency">
-
-                                    🚨 <strong>Emergency Blood Request</strong>
-
+                                <input class="form-check-input" type="checkbox" name="emergency" id="emergencyCheck">
+                                <label class="form-check-label text-danger fw-semibold" for="emergencyCheck">
+                                    Mark as Critical Emergency Request
                                 </label>
-
                             </div>
-
-                            <small class="text-danger">
-                                Select this only when blood is urgently required.
-                            </small>
-
                         </div>
-
-
-                        <!-- Required Before -->
-
-                        <div class="mb-4">
-
-                            <label class="form-label">
-                                Required Before
-                                <span class="required">*</span>
-                            </label>
-
-                            <input
-                                type="date"
-                                class="form-control"
-                                id="required_before"
-                                name="required_before"
-                                required>
-
-                        </div>
-
-
-                        <button
-                            class="btn btn-danger save-btn w-100">
-
-                            <i class="bi bi-plus-circle-fill"></i>
-
-                            Create Blood Request
-
-                        </button>
-
-                    </form>
-
-                </div>
-
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100 py-2 fw-semibold mt-4">Submit &amp; Match Donors</button>
+                </form>
             </div>
-
         </div>
-
     </div>
-
 </div>
-
-
-<script>
-
-const today = new Date().toISOString().split("T")[0];
-
-document.getElementById("required_before").min = today;
-
-</script>
-
 {% endblock %}

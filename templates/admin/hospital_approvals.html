@@ -1,107 +1,42 @@
 {% extends "layout/base.html" %}
-
-{% block title %}Hospital Approvals{% endblock %}
+{% block title %}Hospital Approvals | BloodConnect{% endblock %}
 
 {% block content %}
-
-<div class="container mt-4">
-
-    <h2 class="mb-4 text-danger">
-        Pending Hospital Approvals
-    </h2>
-
-    {% if hospitals %}
-
-    <div class="table-responsive">
-
-        <table class="table table-bordered table-hover">
-
-            <thead class="table-danger">
-
-                <tr>
-
-                    <th>ID</th>
-
-                    <th>Hospital Name</th>
-
-                    <th>License No.</th>
-
-                    <th>City</th>
-
-                    <th>Phone</th>
-
-                    <th>Status</th>
-
-                    <th width="220">Action</th>
-
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-            {% for hospital in hospitals %}
-
-                <tr>
-
-                    <td>{{ hospital.id }}</td>
-
-                    <td>{{ hospital.hospital_name }}</td>
-
-                    <td>{{ hospital.license_number }}</td>
-
-                    <td>{{ hospital.city }}</td>
-
-                    <td>{{ hospital.phone }}</td>
-
-                    <td>
-
-                        <span class="badge bg-warning text-dark">
-
-                            {{ hospital.approval_status }}
-
-                        </span>
-
-                    </td>
-
-                    <td>
-
-                        <a href="{{ url_for('approve_hospital', hospital_id=hospital.id) }}"
-                           class="btn btn-success btn-sm">
-
-                            Approve
-
-                        </a>
-
-                        <a href="{{ url_for('reject_hospital', hospital_id=hospital.id) }}"
-                           class="btn btn-danger btn-sm">
-
-                            Reject
-
-                        </a>
-
-                    </td>
-
-                </tr>
-
-            {% endfor %}
-
-            </tbody>
-
-        </table>
-
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <h2 class="fw-bold mb-4"><i class="bi bi-patch-check-fill text-danger me-2"></i>Pending Hospital Approvals</h2>
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Hospital</th><th>License</th><th>City</th><th>Phone</th><th>Document</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for h in hospitals %}
+                    <tr>
+                        <td class="fw-semibold">{{ h.hospital_name }}</td>
+                        <td>{{ h.license_number }}</td>
+                        <td>{{ h.city }}</td>
+                        <td>{{ h.phone }}</td>
+                        <td>
+                            {% if h.document %}
+                            <a href="{{ url_for('admin.view_hospital_document', hospital_id=h.id) }}" target="_blank" class="btn btn-sm btn-outline-primary">View Doc</a>
+                            {% else %}<span class="text-muted small">Not uploaded</span>{% endif %}
+                        </td>
+                        <td class="d-flex gap-2">
+                            <form method="POST" action="{{ url_for('admin.approve_hospital', hospital_id=h.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin.reject_hospital', hospital_id=h.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center py-4 text-muted">No pending hospital approvals.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
-
-    {% else %}
-
-    <div class="alert alert-success">
-
-        No hospitals are waiting for approval.
-
-    </div>
-
-    {% endif %}
-
 </div>
-
 {% endblock %}

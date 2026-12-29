@@ -1,229 +1,68 @@
 {% extends "layout/base.html" %}
-
-{% block title %}Manage Hospitals{% endblock %}
+{% block title %}Manage Hospitals | BloodConnect{% endblock %}
 
 {% block content %}
-
-<div class="container py-5">
-
+<div class="container-fluid px-3 px-lg-4 py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-
-        <h2 class="text-danger">
-            <i class="bi bi-hospital"></i>
-            Manage Hospitals
-        </h2>
-
-        <a href="{{ url_for('admin_dashboard') }}"
-           class="btn btn-secondary">
-
-            <i class="bi bi-arrow-left"></i>
-            Dashboard
-
-        </a>
-
+        <h2 class="fw-bold mb-0"><i class="bi bi-hospital-fill text-danger me-2"></i>Manage Hospitals</h2>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
     </div>
 
-    <!-- Search -->
-
-    <div class="card shadow mb-4">
-
-        <div class="card-body">
-
-            <form method="GET">
-
-                <div class="row">
-
-                    <div class="col-md-10">
-
-                        <input
-                            type="text"
-                            name="search"
-                            class="form-control"
-                            placeholder="Search hospital..."
-                            value="{{ search }}">
-
-                    </div>
-
-                    <div class="col-md-2 d-grid">
-
-                        <button class="btn btn-danger">
-
-                            <i class="bi bi-search"></i>
-
-                            Search
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </form>
-
-        </div>
-
-    </div>
-
-    <!-- Hospital Table -->
-
-    <div class="card shadow">
-
-        <div class="card-body">
-
-            {% if hospitals.items %}
-
-            <div class="table-responsive">
-
-                <table class="table table-hover align-middle">
-
-                    <thead class="table-danger">
-
-                        <tr>
-
-                            <th>ID</th>
-
-                            <th>Name</th>
-
-                            <th>Email</th>
-
-                            <th>City</th>
-
-                            <th>Phone</th>
-
-                            <th>License No.</th>
-
-                            <th>Status</th>
-
-                            <th>Document</th>
-
-                            <th>Actions</th>
-
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        {% for hospital in hospitals.items %}
-
-                        <tr>
-
-                            <td>{{ hospital.id }}</td>
-
-                            <td>{{ hospital.user.name }}</td>
-
-                            <td>{{ hospital.user.email }}</td>
-
-                            <td>{{ hospital.city }}</td>
-
-                            <td>{{ hospital.phone }}</td>
-
-                            <td>{{ hospital.license_number }}</td>
-
-                            <td>
-
-                                {% if hospital.approval_status == "Approved" %}
-
-                                    <span class="badge bg-success">
-
-                                        Approved
-
-                                    </span>
-
-                                {% elif hospital.approval_status == "Pending" %}
-
-                                    <span class="badge bg-warning text-dark">
-
-                                        Pending
-
-                                    </span>
-
-                                {% else %}
-
-                                    <span class="badge bg-danger">
-
-                                        Rejected
-
-                                    </span>
-
-                                {% endif %}
-
-                            </td>
-
-                            <td>
-
-                                {% if hospital.document %}
-
-                                    <a href="{{ url_for('view_hospital_document', hospital_id=hospital.id) }}"
-                                       class="btn btn-success btn-sm"
-                                       target="_blank">
-
-                                        <i class="bi bi-file-earmark-text"></i>
-
-                                        View
-
-                                    </a>
-
-                                {% else %}
-
-                                    <span class="badge bg-secondary">
-
-                                        Not Uploaded
-
-                                    </span>
-
-                                {% endif %}
-
-                            </td>
-
-                            <td>
-
-                                <a href="#"
-                                   class="btn btn-primary btn-sm">
-
-                                    <i class="bi bi-eye"></i>
-
-                                    View
-
-                                </a>
-
-                                <a href="#"
-                                   class="btn btn-danger btn-sm">
-
-                                    <i class="bi bi-trash"></i>
-
-                                    Delete
-
-                                </a>
-
-                            </td>
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
+    <div class="card p-3 mb-4">
+        <form method="GET" class="row g-2">
+            <div class="col-md-6"><input type="text" name="search" class="form-control" placeholder="Search hospital name, city, UID..." value="{{ search }}"></div>
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for st in ['Pending', 'Approved', 'Rejected'] %}<option value="{{ st }}" {% if status == st %}selected{% endif %}>{{ st }}</option>{% endfor %}
+                </select>
             </div>
-
-            {% else %}
-
-            <div class="alert alert-info text-center">
-
-                <i class="bi bi-info-circle"></i>
-
-                No hospitals found.
-
-            </div>
-
-            {% endif %}
-
-        </div>
-
+            <div class="col-md-2"><button type="submit" class="btn btn-danger w-100">Filter</button></div>
+        </form>
     </div>
 
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>UID</th><th>Hospital</th><th>License</th><th>City</th><th>Status</th><th>Document</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for h in hospitals.items %}
+                    <tr>
+                        <td class="fw-semibold">{{ h.hospital_uid or h.id }}</td>
+                        <td><div class="fw-semibold">{{ h.hospital_name }}</div><small class="text-muted">{{ h.user.email }}</small></td>
+                        <td>{{ h.license_number }}</td>
+                        <td>{{ h.city }}</td>
+                        <td>
+                            {% if h.approval_status == 'Approved' %}<span class="badge bg-success">Approved</span>
+                            {% elif h.approval_status == 'Rejected' %}<span class="badge bg-danger">Rejected</span>
+                            {% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if h.document %}
+                            <a href="{{ url_for('admin.view_hospital_document', hospital_id=h.id) }}" target="_blank" class="btn btn-sm btn-outline-primary">View Doc</a>
+                            {% else %}<span class="text-muted small">None</span>{% endif %}
+                        </td>
+                        <td class="d-flex gap-1">
+                            {% if h.approval_status != 'Approved' %}
+                            <form method="POST" action="{{ url_for('admin.approve_hospital', hospital_id=h.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                            </form>
+                            {% endif %}
+                            {% if h.approval_status != 'Rejected' %}
+                            <form method="POST" action="{{ url_for('admin.reject_hospital', hospital_id=h.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No hospitals found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
-
 {% endblock %}

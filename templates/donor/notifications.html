@@ -13,7 +13,7 @@
             My Notifications
         </h2>
 
-        <a href="{{ url_for('donor_dashboard') }}"
+        <a href="{{ url_for('donor.dashboard') }}"
            class="btn btn-outline-danger">
 
             <i class="bi bi-arrow-left"></i>
@@ -27,7 +27,7 @@
 
         {% for note in notifications %}
 
-        <a href="{{ url_for('donor_dashboard') }}"
+        <a href="{{ url_for('donor.dashboard') }}"
    class="text-decoration-none text-dark">
 
 <div class="card shadow-sm border-0 mb-3 notification-card">

@@ -29,6 +29,7 @@
                 <div class="profile-body">
 
                     <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                         <h4 class="section-title mb-4">
 

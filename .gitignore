@@ -5,3 +5,6 @@ __pycache__/
 instance/
 .vscode/
 .idea/
+*.zip
+uploads/
+static/uploads/

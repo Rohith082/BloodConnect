@@ -1,0 +1,55 @@
+{% extends "layout/base.html" %}
+{% block title %}User Management | BloodConnect{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 px-lg-4 py-4">
+    <h2 class="fw-bold mb-4"><i class="bi bi-person-gear text-danger me-2"></i>User Management</h2>
+    <div class="card p-3 mb-4">
+        <form method="GET" class="row g-2">
+            <div class="col-md-5"><input type="text" name="search" class="form-control" placeholder="Search name or email..." value="{{ search }}"></div>
+            <div class="col-md-4">
+                <select name="role" class="form-select">
+                    <option value="">All Roles</option>
+                    {% for r in ['admin', 'donor', 'hospital', 'patient'] %}
+                    <option value="{{ r }}" {% if role_filter == r %}selected{% endif %}>{{ r|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3"><button type="submit" class="btn btn-danger w-100">Filter</button></div>
+        </form>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for u in users.items %}
+                    <tr>
+                        <td>{{ u.id }}</td>
+                        <td class="fw-semibold">{{ u.name }}</td>
+                        <td>{{ u.email }}</td>
+                        <td><span class="badge bg-primary text-uppercase">{{ u.role }}</span></td>
+                        <td>
+                            {% if u.is_active_account %}<span class="badge bg-success">Active</span>
+                            {% else %}<span class="badge bg-danger">Suspended</span>{% endif %}
+                        </td>
+                        <td class="small text-muted">{{ u.last_login.strftime('%d %b %Y %H:%M') if u.last_login else 'Never' }}</td>
+                        <td>
+                            {% if u.id != current_user.id %}
+                            <form method="POST" action="{{ url_for('admin.toggle_user_active', user_id=u.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm {% if u.is_active_account %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                    {% if u.is_active_account %}Suspend{% else %}Activate{% endif %}
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

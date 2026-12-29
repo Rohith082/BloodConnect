@@ -16,7 +16,7 @@
 
         </h2>
 
-        <a href="{{ url_for('hospital_dashboard') }}"
+        <a href="{{ url_for('hospital.dashboard') }}"
            class="btn btn-outline-danger">
 
             <i class="bi bi-arrow-left"></i>
@@ -31,7 +31,7 @@
 
         {% for note in notifications %}
 
-        <a href="{{ url_for('view_responses',
+        <a href="{{ url_for('hospital.view_responses',
                     request_id=note.request_id) }}"
    class="text-decoration-none text-dark">
 
